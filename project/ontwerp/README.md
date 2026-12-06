@@ -13,7 +13,9 @@ Dit is de index van het ontwerpdossier voor **SummaryCheck**, een concept voor d
 | [05-Validatieplan.md](05-Validatieplan.md) | Voorlopig onderzoeks- en usabilitytestprotocol, taken, meetcriteria en observaties |
 | [assets/ui-varianten.svg](assets/ui-varianten.svg) | Schematische visuele varianten voor score-, bron- en highlightpresentatie |
 | [iteraties/README.md](iteraties/README.md) | Chronologisch overzicht van afzonderlijke ontwerpiteraties, interactieve prototypes, design patterns en ontwerpkeuzes |
-| [Iteratie 01 — HTML prototype](iteraties/iteratie-01/README.md) | Eerste uitwerking van het whiteboard: dashboard, upload, scorecirkels, samenvatting, broncontrole en menselijke beslissingen |
+| [Iteratie 03 — HTML prototype](iteraties/iteratie-03/README.md) | Eerste uitwerking van het whiteboard: dashboard, upload, scorecirkels, samenvatting, broncontrole en menselijke beslissingen |
+
+| [Iteratie 04 — Herontwerp](iteraties/iteratie-04/README.md) | Formatieve peerfeedback en design patterns |
 
 ## Afbakening en status
 

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SummaryCheck — Dashboard</title>
+<style>
+:root{--blue:#0656fa;--orange:#ff6700;--ink:#17243a;--sub:#6d798c;--line:#e4e6eb;--soft:#f7f8fb;--yellow:#fff1b7;--green:#20896c;--purple:#8f56be}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#fff;font:14px/1.6 Arial,Helvetica,sans-serif}button,select,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.42;cursor:not-allowed}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #79a8ff;outline-offset:2px}
+.app{width:min(1550px,100%);margin:auto;padding:28px clamp(18px,3vw,48px) 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;border-bottom:1px solid var(--line);padding-bottom:19px}.brand{font-size:25px;font-style:italic;letter-spacing:-.7px;color:var(--blue)}.brand span{background:var(--orange);color:white;display:inline-block;font-size:21px;padding:1px 9px;margin-right:8px;font-style:normal}.top small{color:#7d899d}
+header h1{font-size:clamp(28px,3vw,44px);color:var(--blue);font-style:italic;font-weight:400;letter-spacing:-1px;margin:12px 0 2px}header p{margin:0;color:#6b7993}.eyebrow{color:var(--orange);font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:bold}
+.controls{margin:22px 0 13px;border:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:11px;padding:13px 15px}.controls label{color:#536a92;font-size:12px}.controls select{min-width:190px;border:1px solid #ccd5e5;padding:9px;color:#234374;background:#fff}.btn{border:1px solid var(--blue);background:var(--blue);color:#fff;padding:9px 13px;font-weight:600}.btn.alt{background:#fff;color:var(--blue)}.filebtn{position:relative;display:inline-block;cursor:pointer}.filebtn input{position:absolute;width:1px;height:1px;opacity:0}.status{background:#f3f6fc;border-left:3px solid var(--blue);color:#4b6488;padding:10px 15px;margin-bottom:18px;font-size:12px;min-height:39px}.status.error{background:#fff2ec;color:#9c4a26;border-left-color:var(--orange)}.loadingbar{height:3px;background:#eef0f4;margin:-18px 0 17px}.loadingbar span{display:block;width:0;height:100%;background:var(--orange);transition:width .15s}
+.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:stretch}.right{display:grid;grid-template-rows:auto minmax(400px,1fr);gap:16px;min-width:0}.panel{border:1px solid var(--line);border-radius:8px;background:#fff;padding:22px 24px;min-width:0}.panel h2{font-size:24px;color:var(--blue);font-style:italic;font-weight:400;letter-spacing:-.35px;margin:2px 0 13px}.label{font-size:11px;color:#7e8795;font-weight:bold;letter-spacing:.06em;text-transform:uppercase}.left{min-height:660px;display:flex;flex-direction:column}.left .sub{margin-top:-7px}.sub{color:var(--sub);font-size:12px}.summary{flex:1;overflow:auto;max-height:740px;padding:6px 6px 12px 0}.summary p{font-size:14px;line-height:2;margin:0 0 13px}.claimbutton{border:0;background:#fff2b7;box-shadow:0 0 0 2px #fff2b7;padding:2px 3px;text-align:left;line-height:inherit;color:#162e57}.claimbutton:hover,.claimbutton.selected{background:#ffd878;box-shadow:0 0 0 2px #ffd878}.pageno{font-size:10px;color:#94a1b3;padding-left:4px;white-space:nowrap}.summfoot{border-top:1px solid var(--line);padding-top:13px;display:flex;gap:10px;justify-content:space-between;align-items:center}.empty{color:#8992a2;font-size:13px;padding:40px 10px;text-align:center}.gauges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0}.gauge{text-align:center;min-width:0}.ring{--val:0;--color:var(--blue);width:clamp(79px,8vw,126px);height:clamp(79px,8vw,126px);margin:auto;border-radius:100%;background:conic-gradient(var(--color) calc(var(--val)*1%),#e9edf3 0);display:grid;place-items:center}.center{width:77%;height:77%;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:clamp(18px,2vw,29px);font-weight:500;letter-spacing:-.9px}.gauge strong{display:block;color:#1754d9;font-size:12px;margin:12px 0 0}.gauge small{font-size:11px;color:#79879c;display:block;line-height:1.35}.gauge button{border:0;background:transparent;padding:0}.metric-note{font-size:12px;color:#667993;margin:10px 0 0}.evidence{display:flex;flex-direction:column}.evidence h2{margin-bottom:5px}.selected{background:#fffaf0;border-left:3px solid #ffc44d;padding:11px 12px;line-height:1.6;font-size:13px}.evidence-list{overflow:auto;max-height:460px;margin:12px 0;flex:1}.hit{border-top:1px solid var(--line);padding:12px 0}.hit h3{margin:0;color:var(--blue);font-size:13px}.hit p{color:#53617c;font-size:12px;margin:6px 0;line-height:1.65}.hit mark{background:var(--yellow)}.hit button{margin-top:5px}.muted{color:#8491a6;font-size:12px}.explain{margin-top:auto;border-top:1px solid var(--line);padding-top:11px;color:#7a8494;font-size:11px}.notice{font-size:12px;color:#60718f;padding:12px 0 0}.modal{position:fixed;inset:0;background:#142039c9;display:grid;place-items:center;padding:15px;z-index:20}.modal[hidden]{display:none}.dialog{width:min(1180px,100%);height:min(900px,96vh);background:#fff;display:flex;flex-direction:column;min-height:0}.dialogtop{display:flex;align-items:center;justify-content:space-between;padding:12px 17px;border-bottom:1px solid var(--line);gap:10px}.dialogtop h2{color:var(--blue);font-style:italic;font-weight:400;font-size:20px;margin:0}.dialogbar{display:flex;align-items:center;gap:8px;padding:9px 15px;border-bottom:1px solid var(--line);flex-wrap:wrap}.dialogbar input{width:65px;border:1px solid #ccd6e5;padding:5px}.dialogbar button{border:1px solid #bccfe7;color:var(--blue);background:white;padding:5px 10px}.pdfbody{background:#e8ebf0;overflow:auto;flex:1;padding:20px;text-align:center}.pdfpage{position:relative;background:white;width:max-content;margin:auto;box-shadow:0 4px 20px #0002}.pdfpage canvas{display:block}.pdfhighlight{position:absolute;background:#ffd24e70;outline:1px solid #ed9e34;pointer-events:none}.modalfoot{color:#7c8799;padding:7px 15px;font-size:11px}.right .panel:first-child{padding-bottom:17px}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.left{min-height:380px}.right{grid-template-rows:auto auto}.summary{max-height:590px}.ring{width:clamp(80px,16vw,120px);height:clamp(80px,16vw,120px)}}
+@media(max-width:540px){.app{padding:15px 11px}.panel{padding:15px 12px}.controls{gap:8px}.controls select{width:100%}.gauges{gap:0}.ring{width:78px;height:78px}.center{font-size:18px}.gauge strong{font-size:11px}.top small{display:none}.dialog{height:96vh}.summary p{font-size:13px}}
+
+/* Original summary PDF appearance, preserved using PDF.js canvas.
+   The interaction layer highlights text line regions on hover without rewriting PDF design. */
+.summary-pdf-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 10px;padding-bottom:11px;border-bottom:1px solid var(--line);font-size:12px;color:#62738c}
+.summary-pdf-toolbar button{min-width:31px;padding:4px 8px}
+.summary-pdf-toolbar input{width:53px;padding:4px;border:1px solid #cbd6e5;color:#26476f}
+.summary-pdf-stage{background:#edf0f5;padding:16px 10px;overflow:auto;min-height:475px;max-height:740px;text-align:center}
+.summary-pdf-wrap{position:relative;margin:0 auto;width:max-content;background:white;box-shadow:0 3px 17px #21314b25}
+.summary-pdf-wrap[hidden]{display:none}
+.summary-pdf-wrap canvas{display:block}
+.summary-interactive-layer{position:absolute;inset:0;pointer-events:none;z-index:2}
+.sentence-hit-area{position:absolute;pointer-events:auto;background:transparent;border:0;border-radius:1px;padding:0;cursor:pointer;mix-blend-mode:multiply;transition:background .1s}
+.sentence-hit-area:hover,.sentence-hit-area.hovered,.sentence-hit-area.selected{background:rgba(255,213,43,.62);box-shadow:0 0 0 1px rgba(238,172,26,.24)}
+.sentence-hit-area:focus-visible{outline:2px solid #ff9600;background:rgba(255,215,58,.57)}
+.sentence-hit-area.selected{background:rgba(255,207,42,.48)}
+@media(max-width:980px){.summary-pdf-stage{max-height:620px}}
+ 
+/* Iteration 4: compact desktop workspace, independent document scrolling. */
+[hidden]{display:none!important}.mode-switch{display:flex;gap:5px;flex-wrap:wrap}.mode-switch .btn{padding:6px 12px}.pair{padding:5px 12px;border-left:3px solid #8290a5;background:#f4f6fa;font-size:12px;margin-bottom:5px}.pair.warn{border-color:#e87912;background:#fff4e4;color:#884300}.pair.ok{border-color:#20896c;background:#eef8f4;color:#17654e}.info{font-size:15px!important;color:var(--blue);padding:0 3px!important}.engineer h2{color:var(--blue);font-style:italic;font-weight:400}.engineer-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;min-height:0}.technical-list{overflow:auto;max-height:44vh}.technical-list article{padding:7px;border-bottom:1px solid var(--line)}#engineer-stats{background:var(--soft);padding:10px}dialog{max-width:min(540px,92vw);border:1px solid var(--line);border-radius:8px;padding:22px;color:var(--ink)}dialog::backdrop{background:#14203988}
+@media(min-width:981px) and (min-height:650px){.app{height:100dvh;max-height:100dvh;display:flex;flex-direction:column;padding:12px 24px 8px;gap:5px;overflow:hidden}.top{padding-bottom:5px}.brand{font-size:22px}header .eyebrow{margin-top:0!important}header h1{font-size:25px;margin:0}header p{font-size:12px}.controls{margin:3px 0;padding:5px 9px;gap:8px}.controls .btn,.controls select{padding:5px 9px}.status{min-height:0;margin:0;padding:5px 10px;overflow-wrap:anywhere}.loadingbar{margin:0;flex-shrink:0}.layout{flex:1;min-height:0;gap:10px}.left{min-height:0}.right{min-height:0;grid-template-rows:auto minmax(0,1fr);gap:10px}.panel{padding:10px 14px;min-height:0}.panel h2{font-size:19px;margin:0 0 6px}.right .panel:first-child{padding-bottom:8px}.summary-pdf-stage{min-height:0;max-height:none;flex:1;padding:7px}.summary-pdf-toolbar{margin:0 0 5px;padding-bottom:5px}.summfoot{padding-top:5px}.gauges{margin:5px 0;gap:5px}.ring{width:65px;height:65px}.center{font-size:20px}.gauge strong{margin:4px 0 0}.metric-note{margin:5px 0;font-size:11px}.evidence-list{min-height:0;max-height:none;margin:5px 0}.selected{max-height:65px;overflow:auto;padding:5px 8px}.explain{padding-top:5px}.notice{margin:0;padding:0;font-size:10px}.engineer{flex:1;overflow:auto}.hit{padding:6px 0}.hit p{margin:3px 0}}
+@media(max-width:980px){.engineer-grid{grid-template-columns:1fr}}
+</style></head>
+<body><main class="app">
+<div class="top"><div class="brand"><span>✓</span> SummaryCheck</div><div class="mode-switch" role="group" aria-label="Gebruikersmodus"><button id="mode-analyst" class="btn" aria-pressed="true">Business Analyst</button><button id="mode-engineer" class="btn alt" aria-pressed="false">AI Engineer</button></div></div>
+<header><div class="eyebrow" style="margin-top:24px">Dashboard / Analyse</div><h1>Samenvatting &amp; broncontrole</h1><p>Bekijk de echte samenvatting, documentindicatoren en kandidaat-bronpassages op één pagina.</p></header>
+<div class="controls"><label for="dataset">Document</label><select id="dataset"><option value="RABO">Rabobank · 2025</option><option value="ING">ING · 2025</option><option value="ABN">ABN AMRO · 2025</option></select><button class="btn" id="load">Laad documentpaar</button><label class="btn alt filebtn">Origineel uploaden<input type="file" id="raw-upload" accept="application/pdf,.pdf"></label><label class="btn alt filebtn">Samenvatting uploaden<input type="file" id="summary-upload" accept="application/pdf,.pdf"></label></div>
+<button id="confirm-pair" class="btn alt" hidden>Ik heb het bedrijf gecontroleerd — start analyse</button><div class="pair" id="pair-status" role="status">Bedrijfscontrole: nog geen documentpaar</div><div class="status" id="status" role="status">Selecteer een bestaand documentpaar of upload de originele PDF en de bijbehorende samenvatting.</div><div class="loadingbar"><span id="progress"></span></div>
+<div class="layout" id="analyst-layout">
+<section class="panel left"><div class="label">Linkerkolom</div><h2>Samenvatting</h2><p class="sub" id="summary-file">Nog geen samenvatting geladen</p><div class="summary-pdf-toolbar"><button class="btn alt" id="summary-prev" disabled aria-label="Vorige pagina">‹</button><label>Pagina <input type="number" id="summary-page" min="1" value="1" disabled></label><span id="summary-total">/ 0</span><button class="btn alt" id="summary-next" disabled aria-label="Volgende pagina">›</button><button class="btn alt" id="summary-zoomout" disabled title="Uitzoomen">−</button><span id="summary-zoom">100%</span><button class="btn alt" id="summary-zoomin" disabled title="Inzoomen">+</button></div><div class="summary summary-pdf-stage" id="sentences"><div class="empty" id="summary-placeholder">Na het laden verschijnt hier de originele PDF-samenvatting, inclusief de bestaande opmaak.</div><div id="summary-pdf-wrap" class="summary-pdf-wrap" hidden><canvas id="summary-pdf-canvas" aria-label="Originele samenvatting"></canvas><div id="summary-interactive-layer" class="summary-interactive-layer"></div></div></div><div class="summfoot"><span class="sub" id="counter">Beweeg over een zin om deze geel te markeren.</span><span class="sub">Klik op een gemarkeerde zin voor broncontrole</span></div></section>
+<div class="right"><section class="panel"><div class="label">Rechtsboven</div><h2>Evaluatieoverzicht <span class="sub">· voorlopige indicatoren</span></h2><div class="gauges">
+<div class="gauge"><button id="filter-matched" disabled title="Bekijk uitleg bronvoorstel"><span class="ring" id="ring-matched" style="--color:#20896c"><span class="center" id="num-matched">—</span></span></button><strong>Bronvoorstel <button class="info" data-metric="matched" aria-label="Uitleg bronvoorstel">ⓘ</button></strong><small>Zinnen met een mogelijke bron</small></div>
+<div class="gauge"><button id="filter-unmatched" disabled title="Bekijk uitleg geen voorstel"><span class="ring" id="ring-unmatched" style="--color:#9258bc"><span class="center" id="num-unmatched">—</span></span></button><strong>Geen voorstel <button class="info" data-metric="unmatched" aria-label="Uitleg geen voorstel">ⓘ</button></strong><small>Zinnen zonder tekstmatch</small></div>
+<div class="gauge"><span class="ring" id="ring-compression" style="--color:#ff6700"><span class="center" id="num-compression">—</span></span><strong>Tekstreductie <button class="info" data-metric="compression" aria-label="Uitleg tekstreductie">ⓘ</button></strong><small>Op basis van geëxtraheerde woorden</small></div>
+</div><p class="metric-note" id="metrics-info">De cirkels tonen uitsluitend berekende documentgegevens. Er worden geen fictieve AI-juistheidsscores gebruikt.</p></section>
+<section class="panel evidence"><div class="label">Rechtsonder</div><h2>Broncontrole</h2><p class="sub">Bijbehorende passages uit het originele document</p><div id="claim-selected" class="selected" hidden></div><div id="evidence-list" class="evidence-list"><div class="empty">Selecteer een zin in de samenvatting om mogelijke bronverwijzingen te zien.</div></div><div class="explain">Een zoekmatch betekent niet dat een claim correct is. Controleer altijd de volledige context in het originele PDF-document.</div></section></div></div>
+<section id="engineer-layout" class="panel engineer" hidden><h2>Technische evaluatie</h2><p class="sub">Dezelfde documentanalyse, met technische details. Geen gevalideerde feitelijke scores.</p><div id="engineer-stats">Laad een documentpaar.</div><div class="engineer-grid"><div><h3>Berekening en beperkingen</h3><p>Bronvoorstellen: gevonden kandidaten / onderzochte zinnen × 100. Maximaal 35 unieke geëxtraheerde zinnen. Tekstreductie: (1 − woorden samenvatting / woorden origineel) × 100.</p><p>Woordoverlap: unieke termen, minimaal 3 gedeelde termen; kandidaatpagina ≥ 25%, fragment ≥ 23%; maximaal 3 passages. Geen semantische of numerieke verificatie.</p><p>Correctheid, volledigheid, cijfermatching en modelvergelijking: nog niet geïntegreerd.</p></div><div><h3>Onderzochte zinnen</h3><div id="engineer-claims" class="technical-list">Nog geen resultaten.</div></div></div></section><dialog id="metric-dialog"><h2 id="metric-title"></h2><p id="metric-body"></p><button class="btn alt" id="metric-close">Sluiten</button></dialog><p class="notice">Bij eigen uploads blijven de bestanden lokaal in je browser. Bronverwijzingen zijn voorlopige tekstovereenkomsten en nog geen AI-verificatie.</p>
+</main>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-heading"><div class="dialog"><div class="dialogtop"><h2 id="modal-heading">Originele bron-PDF</h2><button class="btn alt" id="close">Sluiten ×</button></div><div class="dialogbar"><button id="prev">‹</button><label>Pagina <input id="page" type="number" min="1" value="1"></label><span id="total">/ 0</span><button id="next">›</button><button id="zoomout">−</button><span id="zoomlabel">100%</span><button id="zoomin">+</button></div><div class="pdfbody" id="pdfbody"><div id="pagewrap" class="pdfpage"><canvas id="canvas"></canvas><div id="highlights"></div></div></div><div class="modalfoot">Gele markeringen geven gevonden overlappende woorden aan, geen geverifieerd bewijs.</div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const base='https://raw.githubusercontent.com/wanderwerkhoven-afk/MAAIblok2/main/data/';
+const data={raw:null,summary:null};let ready=false,confirmedPair=false;let batch=0,indexJob=0,allClaims=[],shown=30,filter='all',selected=null,modalPage=1,modalZoom=1,renderTask=null,renderJob=0,lastFocused=null,summaryPage=1,summaryZoom=1,summaryRenderJob=0,summaryRenderTask=null;
+const stop=new Set('a an the and or of to from for with at on is are was were be been has have had this that which their our by as its into no not it in de het een en van voor met op bij te tot die dat dit deze der zijn is was worden wordt er aan als om door ook nog meer over uit onder dan hun zij maar naar wordt'.split(' '));
+function status(msg,bad=false){$('status').textContent=msg;$('status').classList.toggle('error',bad);}
+const metricDetails={matched:['Bronvoorstel','Aandeel van maximaal 35 onderzochte zinnen waarvoor de woordzoekmethode minstens één kandidaatpassage vindt. Dit is geen bewijs van correctheid.'],unmatched:['Geen voorstel','Aandeel onderzochte zinnen zonder kandidaatpassage. Een ontbrekende match bewijst niet dat de zin onjuist is.'],compression:['Tekstreductie','100 × (1 − aantal geëxtraheerde woorden in de samenvatting / aantal in het origineel). Dit meet lengte, niet volledigheid. Negatieve waarden betekenen een langere samenvatting.']};
+function showMetric(key){const [title,body]=metricDetails[key];$('metric-title').textContent=title;$('metric-body').textContent=body;$('metric-dialog').showModal();}
+document.querySelectorAll('[data-metric]').forEach(b=>b.onclick=()=>showMetric(b.dataset.metric));
+$('metric-close').onclick=()=>$('metric-dialog').close();
+$('filter-matched').onclick=()=>showMetric('matched');$('filter-unmatched').onclick=()=>showMetric('unmatched');
+function mode(engineer){$('analyst-layout').hidden=engineer;$('engineer-layout').hidden=!engineer;for(const [id,on] of [['mode-analyst',!engineer],['mode-engineer',engineer]]){$(id).setAttribute('aria-pressed',String(on));$(id).classList.toggle('alt',!on);}if(!engineer&&data.summary)renderSummaryPage();}
+$('mode-analyst').onclick=()=>mode(false);$('mode-engineer').onclick=()=>mode(true);
+async function detectCompany(item){let cover='';try{for(let p=1;p<=Math.min(2,item.pdf.numPages);p++){const page=await item.pdf.getPage(p);cover+=(await page.getTextContent()).items.map(x=>x.str).join(' ')+' ';}}catch{}const identify=t=>{const hits=[];if(/\brabobank\b|\brabo(?=[_\s.-]|$)/i.test(t))hits.push('Rabobank');if(/\bABN[\s_-]*AMRO\b|\bABN(?=[_\s.-]|$)/i.test(t))hits.push('ABN AMRO');if(/\bING(?=[_\s.-]|$)/i.test(t))hits.push('ING');return hits;};const name=identify(item.label),body=identify(cover);return name.length===1&&(!body.length||body.includes(name[0]))&&body.length<=1?name[0]:body.length===1&&!name.length?body[0]:null;}
+function checkPair(){const el=$('pair-status');el.className='pair';$('confirm-pair').hidden=true;if(!data.raw||!data.summary){el.textContent='Bedrijfscontrole: selecteer beide documenten.';return false;}const a=data.raw.company,b=data.summary.company;if(a&&b&&a!==b){el.classList.add('warn');el.textContent='⚠ Mogelijke bedrijfsmismatch: origineel '+a+', samenvatting '+b+'. Analyse geblokkeerd; vervang een document.';return false;}if(!a||!b){el.classList.add('warn');el.textContent='⚠ Bedrijfsidentiteit niet eenduidig vastgesteld. Controleer handmatig of beide documenten bij dezelfde onderneming horen.';$('confirm-pair').hidden=confirmedPair;return confirmedPair;}el.classList.add('ok');el.textContent='Bedrijfsnamen komen indicatief overeen: '+a+'. Geen verificatie van documentversie.';return true;}
+$('confirm-pair').onclick=()=>{confirmedPair=true;indexBoth(batch);};
+function renderEngineer(target,hits,reduction){$('engineer-stats').textContent='Onderzocht: '+target.length+' zinnen · bronvoorstel: '+hits+' · geen voorstel: '+(target.length-hits)+' · woorden origineel: '+data.raw.totalWords+' · woorden samenvatting: '+data.summary.totalWords+' · reductie: '+(reduction===null?'n.v.t.':reduction.toFixed(1)+'%');const list=$('engineer-claims');list.replaceChildren();for(const c of target){const a=document.createElement('article');a.textContent='p. '+c.page+' · '+(c.found?'Kandidaatbron':'Geen voorstel')+' — '+c.text;list.append(a);}}
+function tokenize(s){return(s.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]).filter(w=>w.length>=4&&!stop.has(w));}
+function words(s){return(s.match(/[\p{L}\p{N}]+/gu)||[]).length;}
+function splitSentences(s){return s.replace(/\s+/g,' ').split(/(?<=[.!?])\s+(?=[A-ZÀ-Ü0-9“"])/u).map(x=>x.trim()).filter(x=>x.length>=55&&x.length<=750&&tokenize(x).length>=6);}
+async function pdfLoad(bytes,label){
+ if(!window.pdfjsLib)throw Error('PDF.js is niet beschikbaar. Controleer de internetverbinding.');
+ pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+ const pdf=await pdfjsLib.getDocument({data:bytes}).promise;
+ return {pdf,label,pages:[],totalWords:0,inverted:new Map()};
+}
+function reset(){ready=false;$('engineer-stats').textContent='Nog geen actuele resultaten.';$('engineer-claims').textContent='Nog geen resultaten.';indexJob++;allClaims=[];selected=null;shown=30;filter='all';if(summaryRenderTask)summaryRenderTask.cancel();$('summary-interactive-layer').replaceChildren();$('evidence-list').innerHTML='<div class="empty">Selecteer een gemarkeerde zin.</div>';$('claim-selected').hidden=true;$('filter-matched').disabled=true;$('filter-unmatched').disabled=true;setGauge('matched',null);setGauge('unmatched',null);setGauge('compression',null);$('summary-placeholder').hidden=!data.summary;$('summary-pdf-wrap').hidden=!data.summary;}
+function setGauge(k,v){const el=$('ring-'+k);el.style.setProperty('--val',v===null?0:Math.min(100,Math.max(0,v)));$('num-'+k).textContent=v===null?'—':Math.round(v)+'%';}
+async function ingest(which,bytes,name,job){
+ const item=await pdfLoad(bytes,name); item.company=await detectCompany(item);if(job!==batch){await item.pdf.destroy();return;}
+ if(data[which]?.pdf)await data[which].pdf.destroy();data[which]=item;checkPair();return item;
+}
+async function loadRepo(){
+ const job=++batch;confirmedPair=false;reset();const key=$('dataset').value,stem=key+'_Annual_Report_2025';
+ status('Origineel en samenvatting ophalen…');$('progress').style.width='6%';
+ try{const names=[stem+'_v0.pdf',stem+'_Summary_v0.pdf'];
+ const urls=['raw/'+names[0],'summaries/'+names[1]];
+ const buffers=await Promise.all(urls.map(async path=>{const r=await fetch(base+path);if(!r.ok)throw Error('Bestand niet gevonden: '+path);return new Uint8Array(await r.arrayBuffer());}));
+ if(job!==batch)return;await ingest('raw',buffers[0],names[0],job);await ingest('summary',buffers[1],names[1],job);if(job===batch){summaryPage=1;summaryZoom=1;await renderSummaryPage();await indexBoth(job);}
+ }catch(e){if(job===batch)status('Kon documenten niet ophalen: '+e.message,true);}
+}
+async function loadLocal(which,file){
+ if(!file)return;const job=++batch;confirmedPair=false;reset();
+ try{if(!/\.pdf$/i.test(file.name)&&file.type!=='application/pdf')throw Error('Selecteer een PDF.');if(file.size>80*1024*1024)throw Error('Maximum 80 MB per PDF.');
+ status('Lokale PDF wordt geopend: '+file.name);
+ await ingest(which,new Uint8Array(await file.arrayBuffer()),file.name,job);
+ if(job!==batch)return;
+ if(which==='summary'){summaryPage=1;summaryZoom=1;await renderSummaryPage();}
+ if(data.raw&&data.summary)await indexBoth(job);else{status('PDF geopend. Selecteer ook de bijbehorende '+(which==='raw'?'samenvatting.':'originele PDF.'));$('summary-file').textContent=data.summary?.label||'Nog geen samenvatting geladen';}
+ }catch(e){if(job===batch)status('Upload niet gelukt: '+e.message,true);}
+}
+$('load').onclick=loadRepo;
+$('raw-upload').onchange=e=>loadLocal('raw',e.target.files[0]);
+$('summary-upload').onchange=e=>loadLocal('summary',e.target.files[0]);
+async function indexOne(item,which,job){
+ item.pages=[];item.inverted=new Map();item.totalWords=0;
+ for(let p=1;p<=item.pdf.numPages;p++){
+  if(job!==batch)return;
+  const page=await item.pdf.getPage(p),tc=await page.getTextContent();
+  const text=tc.items.map(i=>i.str||'').join(' ').replace(/\s+/g,' ').trim();
+  const pageTerms=new Set(tokenize(text));
+  item.pages.push({page:p,text,terms:pageTerms});item.totalWords+=words(text);
+  if(which==='raw')for(const term of pageTerms){if(!item.inverted.has(term))item.inverted.set(term,[]);item.inverted.get(term).push(p);}
+  if(p%8===0||p===item.pdf.numPages){
+   const ratio=(which==='raw'?(.9*p/item.pdf.numPages):(.9+.1*p/item.pdf.numPages))*100;
+   $('progress').style.width=ratio+'%';status('Tekst uit '+(which==='raw'?'jaarverslag':'samenvatting')+' verwerken: pagina '+p+'/'+item.pdf.numPages);
+   await new Promise(resolve=>setTimeout(resolve,0));
+  }
+ }
+}
+function sourceHits(claim){
+ const source=data.raw;if(!source?.pages.length)return[];
+ const keys=[...new Set(tokenize(claim.text))].slice(0,75);if(keys.length<3)return[];
+ const counts=new Map();
+ for(const key of keys){for(const page of source.inverted.get(key)||[])counts.set(page,(counts.get(page)||0)+1);}
+ const candidates=[...counts].filter(x=>x[1]>=3&&x[1]/keys.length>=.25).sort((a,b)=>b[1]-a[1]).slice(0,18);
+ const result=[];
+ for(const [p] of candidates){
+  const passage=source.pages[p-1],lower=passage.text.toLowerCase();
+  let best=-1,score=-1;
+  for(let i=0;i<lower.length;i+=320){
+   const fragment=lower.slice(i,i+560);
+   const count=keys.filter(k=>fragment.includes(k)).length;
+   if(count>score){score=count;best=i;}
+  }
+  if(score<3||score/keys.length<.23)continue;
+  result.push({page:p,overlap:Math.round(100*score/keys.length),excerpt:passage.text.slice(Math.max(0,best-65),best+560)});
+ }
+ return result.sort((a,b)=>b.overlap-a.overlap).slice(0,3);
+}
+async function indexBoth(job){
+ if(!data.raw||!data.summary)return;
+ reset();if(!checkPair()) {status('Documentpaar controleren voordat analyse kan starten.',true);return;}status('Documenten voorbereiden…');
+ try{
+  await indexOne(data.raw,'raw',job);if(job!==batch)return;
+  await indexOne(data.summary,'summary',job);if(job!==batch)return;
+  const seen=new Set();
+  allClaims=data.summary.pages.flatMap(p=>splitSentences(p.text).map(text=>({text,page:p.page}))).filter(c=>{const k=c.text.toLowerCase();if(seen.has(k))return false;seen.add(k);return true;}).slice(0,350);
+  const target=allClaims.slice(0,Math.min(allClaims.length,35));
+  let hits=0;
+  for(let i=0;i<target.length;i++){if(job!==batch)return;const yes=sourceHits(target[i]).length>0;target[i].found=yes;if(yes)hits++;if(i%6===5)await new Promise(r=>setTimeout(r,0));}
+  const pct=target.length?hits/target.length*100:null;ready=true;
+  setGauge('matched',pct);setGauge('unmatched',pct===null?null:100-pct);
+  const reduction=data.raw.totalWords>0?100*(1-data.summary.totalWords/data.raw.totalWords):null;setGauge('compression',reduction);renderEngineer(target,hits,reduction);
+  $('metrics-info').textContent='Bronvoorstellen op basis van de eerste '+target.length+' zinnen. Woorden in PDF: '+data.raw.totalWords.toLocaleString('nl-NL')+' origineel en '+data.summary.totalWords.toLocaleString('nl-NL')+' samenvatting. Geen factcheck.';
+  $('filter-matched').disabled=!target.length;$('filter-unmatched').disabled=!target.length;
+  $('summary-file').textContent=data.summary.label+' · '+data.summary.pdf.numPages+' pagina’s';
+  $('progress').style.width='100%';
+  status('Ingeladen: '+data.raw.label+' en '+data.summary.label+'. Klik op een zin om mogelijke bronpassages te zien.');
+  await renderSummaryPage();
+ }catch(e){if(job===batch)status('Verwerking mislukt: '+e.message,true);}
+}
+
+/* Render actual PDF pages; attach invisible, hover-reactive line strips on top.
+   Text extraction is used only for the interactivity, not the displayed design. */
+function summaryGo(page){if(!data.summary?.pdf)return;summaryPage=Math.min(data.summary.pdf.numPages,Math.max(1,Math.trunc(+page)||1));renderSummaryPage();}
+$('summary-prev').onclick=()=>summaryGo(summaryPage-1);
+$('summary-next').onclick=()=>summaryGo(summaryPage+1);
+$('summary-page').onchange=e=>summaryGo(e.target.value);
+$('summary-zoomin').onclick=()=>{summaryZoom=Math.min(2.4,summaryZoom+.2);renderSummaryPage();};
+$('summary-zoomout').onclick=()=>{summaryZoom=Math.max(.6,summaryZoom-.2);renderSummaryPage();};
+
+/* Build accurate, hoverable PDF text geometry on top of the original PDF canvas.
+   The PDF itself is NEVER recreated as HTML: canvas preserves fonts, tables,
+   illustrations, page margins, colors and the exact source layout. */
+function summaryGo(page){if(!data.summary?.pdf)return;summaryPage=Math.min(data.summary.pdf.numPages,Math.max(1,Math.trunc(+page)||1));renderSummaryPage();}
+$('summary-prev').onclick=()=>summaryGo(summaryPage-1);
+$('summary-next').onclick=()=>summaryGo(summaryPage+1);
+$('summary-page').onchange=e=>summaryGo(e.target.value);
+$('summary-zoomin').onclick=()=>{summaryZoom=Math.min(2.4,summaryZoom+.2);renderSummaryPage();};
+$('summary-zoomout').onclick=()=>{summaryZoom=Math.max(.6,summaryZoom-.2);renderSummaryPage();};
+
+function makePdfSentenceGroups(textItems,viewport,pageNumber){
+ const fragments=[];
+ for(const item of textItems){
+  if(!item.str||!item.str.trim()||!(item.width>0))continue;
+  const m=pdfjsLib.Util.transform(viewport.transform,item.transform);
+  const height=Math.max(5,Math.hypot(m[2],m[3]));
+  const x=m[4],y=m[5]-height,w=Math.max(2,item.width*viewport.scale);
+  if(![x,y,w,height].every(Number.isFinite))continue;
+  if(x < -4||y < -4||x>viewport.width+4||y>viewport.height+4)continue;
+  fragments.push({x,y,w:Math.min(w,viewport.width-x),h:height,str:item.str.trim()});
+ }
+ // Preserve reading order where possible, but keep separate columns separate.
+ fragments.sort((a,b)=>a.y-b.y||a.x-b.x);
+ const lines=[];
+ for(const f of fragments){
+  let row=lines.find(r=>Math.abs(r.y-f.y)<Math.max(3,Math.min(7,f.h*.35)) && Math.abs(r.h-f.h)<Math.max(5,r.h*.6));
+  if(!row){row={y:f.y,h:f.h,parts:[]};lines.push(row);}
+  row.parts.push(f);
+ }
+ const segments=[];
+ for(const row of lines){
+  row.parts.sort((a,b)=>a.x-b.x);
+  let group=null;
+  for(const p of row.parts){
+   const gap=group?p.x-group.end:Infinity;
+   // Large gaps are usually separate columns, headings, or table cells.
+   if(!group||gap>Math.max(14,p.h*1.35)){
+    group={y:p.y,h:p.h,start:p.x,end:p.x+p.w,parts:[p]};segments.push(group);
+   }else{
+    group.end=Math.max(group.end,p.x+p.w);group.parts.push(p);
+    group.y=Math.min(group.y,p.y);group.h=Math.max(group.h,p.h);
+   }
+  }
+ }
+ // A readable line or run is directly interactive, even if a PDF extracts
+ // paragraphs differently and no previous sentence extraction succeeded.
+ const interactive=segments.filter(g=>{
+  const text=g.parts.map(p=>p.str).join(' ').trim();
+  return text.length>=15&&tokenize(text).length>=2;
+ });
+ for(const g of interactive)g.text=g.parts.map(p=>p.str).join(' ').replace(/\s+/g,' ').trim();
+ // Link nearby runs on the same line and across wrapped lines only when
+ // their page-coordinate continuity suggests the same paragraph.
+ let current=null;
+ for(const g of interactive){
+  const before=current;
+  const close=before && g.y-before.lastY>0 && g.y-before.lastY<Math.max(22,g.h*1.95);
+  const sameColumn=before&&Math.abs(g.start-before.start)<Math.max(28,g.h*2.7);
+  const previousEnds=before&&/[.!?:;]["')\]]?$/.test(before.text.trim());
+  if(!before||!close||!sameColumn||previousEnds){
+   current={page:pageNumber,parts:[],text:'',lastY:g.y,start:g.start};
+  }
+  g.group=current;current.parts.push(g);current.text=(current.text+' '+g.text).trim();current.lastY=g.y;
+ }
+ return interactive;
+}
+async function renderSummaryPage(){
+ const item=data.summary;if(!item?.pdf||$('analyst-layout').hidden)return;
+ const token=++summaryRenderJob;
+ if(summaryRenderTask){try{summaryRenderTask.cancel();await summaryRenderTask.promise;}catch(e){}summaryRenderTask=null;}
+ try{
+ const page=await item.pdf.getPage(summaryPage);if(token!==summaryRenderJob)return;
+ $('summary-placeholder').hidden=true;$('summary-pdf-wrap').hidden=false;
+ const natural=page.getViewport({scale:1}),stage=$('sentences');
+ const scale=Math.max(.2,Math.min(1.7,(stage.clientWidth-24)/natural.width,(stage.clientHeight-18)/natural.height))*summaryZoom;
+ const viewport=page.getViewport({scale}),canvas=$('summary-pdf-canvas');
+ const ratio=Math.min(window.devicePixelRatio||1,2);
+ canvas.width=Math.round(viewport.width*ratio);canvas.height=Math.round(viewport.height*ratio);
+ canvas.style.width=viewport.width+'px';canvas.style.height=viewport.height+'px';
+ const wrap=$('summary-pdf-wrap');wrap.style.width=viewport.width+'px';wrap.style.height=viewport.height+'px';
+ const layer=$('summary-interactive-layer');layer.replaceChildren();
+ const ctx=canvas.getContext('2d',{alpha:false});
+ summaryRenderTask=page.render({canvasContext:ctx,viewport,transform:[ratio,0,0,ratio,0,0]});
+ await summaryRenderTask.promise;if(token!==summaryRenderJob)return;
+ $('summary-page').disabled=false;$('summary-page').value=summaryPage;$('summary-page').max=item.pdf.numPages;
+ $('summary-total').textContent='/ '+item.pdf.numPages;$('summary-zoom').textContent=Math.round(summaryZoom*100)+'%';
+ $('summary-prev').disabled=summaryPage<=1;$('summary-next').disabled=summaryPage>=item.pdf.numPages;
+ $('summary-zoomin').disabled=false;$('summary-zoomout').disabled=false;
+ const content=await page.getTextContent();if(token!==summaryRenderJob)return;
+ const runs=makePdfSentenceGroups(content.items,viewport,summaryPage);
+ for(let i=0;i<runs.length;i++){
+  const g=runs[i],group=g.group;
+  const button=document.createElement('button');button.type='button';button.className='sentence-hit-area';
+  button.style.left=Math.max(0,g.start-1)+'px';
+  button.style.top=Math.max(0,g.y-1)+'px';
+  button.style.width=Math.max(2,Math.min(viewport.width-g.start,g.end-g.start+2))+'px';
+  button.style.height=(g.h+2)+'px';
+  button.dataset.group=String(runs.indexOf(group.parts[0]));
+  const text=group.text.slice(0,600);
+  button.setAttribute('aria-label','Controleer passage: '+text.slice(0,125));
+  button.title='Beweeg voor geel markeren · Klik voor broncontrole';
+  button.addEventListener('mouseenter',()=>layer.querySelectorAll('[data-group="'+button.dataset.group+'"]').forEach(x=>x.classList.add('hovered')));
+  button.addEventListener('mouseleave',()=>layer.querySelectorAll('[data-group="'+button.dataset.group+'"]').forEach(x=>x.classList.remove('hovered')));
+  button.addEventListener('click',()=>{
+   // Use actual PDF text from this group, not a guessed matching paragraph.
+   const claim={text:group.text.slice(0,750),page:summaryPage};
+   choose(claim);
+   layer.querySelectorAll('.sentence-hit-area').forEach(x=>x.classList.remove('selected'));
+   layer.querySelectorAll('[data-group="'+button.dataset.group+'"]').forEach(x=>x.classList.add('selected'));
+  });
+  layer.appendChild(button);
+ }
+ $('counter').textContent='Pagina '+summaryPage+'/'+item.pdf.numPages+' · '+runs.length+' tekstregels met gele hover-markering';
+ if(runs.length===0)status('PDF ziet er origineel uit, maar deze pagina heeft geen uitleesbare tekstregels. Voor scans is OCR nodig.');
+ }catch(e){if(e.name!=='RenderingCancelledException')status('Samenvatting kon niet worden getoond: '+e.message,true);}
+}
+function renderClaims(){ /* PDF appearance and hover targets remain unchanged. */ }
+function markText(s,keys){
+ const fragment=document.createDocumentFragment(),regex=/[\p{L}\p{N}]+|[^\p{L}\p{N}]+/gu;
+ for(const part of s.match(regex)||[]){if(keys.has(part.toLowerCase())){const mark=document.createElement('mark');mark.textContent=part;fragment.append(mark);}else fragment.append(document.createTextNode(part));}
+ return fragment;
+}
+function choose(item){
+ if(!ready){status('Broncontrole is nog niet beschikbaar. Controleer het documentpaar of wacht op verwerking.',true);return;}selected=item;renderClaims();const box=$('evidence-list');box.replaceChildren();$('claim-selected').hidden=false;$('claim-selected').textContent='Geselecteerde zin uit samenvatting, p. '+item.page+': '+item.text;
+ const hits=sourceHits(item),keys=new Set(tokenize(item.text));
+ if(!hits.length){box.innerHTML='<div class="empty">Geen voldoende tekstoverlap gevonden. Dit betekent niet automatisch dat de zin onjuist is of dat er nergens bewijs staat.</div>';return;}
+ for(const hit of hits){
+  const block=document.createElement('article');block.className='hit';
+  const h=document.createElement('h3');h.textContent='Bronpagina '+hit.page+' · '+hit.overlap+'% woordoverlap (indicatief)';
+  const p=document.createElement('p');p.append('…',markText(hit.excerpt,keys),'…');
+  const btn=document.createElement('button');btn.className='btn alt';btn.textContent='Bekijk originele PDF ↗';btn.onclick=()=>openPDF(hit.page,[...keys]);
+  block.append(h,p,btn);box.append(block);
+ }
+}
+function openPDF(page,keys){
+ if(!data.raw?.pdf)return;
+ lastFocused=document.activeElement;modalPage=page;modalZoom=1;window.__highlightKeys=keys;
+ $('modal').hidden=false;document.body.style.overflow='hidden';$('total').textContent='/ '+data.raw.pdf.numPages;$('modal-heading').textContent=data.raw.label+' — originele bron';renderPDF();$('close').focus();
+}
+function closePDF(){$('modal').hidden=true;document.body.style.overflow='';if(renderTask)renderTask.cancel();if(lastFocused?.focus)lastFocused.focus();}
+$('close').onclick=closePDF;
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closePDF();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closePDF();});
+$('prev').onclick=()=>{modalPage=Math.max(1,modalPage-1);renderPDF();};
+$('next').onclick=()=>{modalPage=Math.min(data.raw.pdf.numPages,modalPage+1);renderPDF();};
+$('page').onchange=e=>{modalPage=Math.min(data.raw.pdf.numPages,Math.max(1,Number(e.target.value)||1));renderPDF();};
+$('zoomin').onclick=()=>{modalZoom=Math.min(2.5,modalZoom+.2);renderPDF();};
+$('zoomout').onclick=()=>{modalZoom=Math.max(.5,modalZoom-.2);renderPDF();};
+async function renderPDF(){
+ if(!data.raw?.pdf||$('modal').hidden)return;
+ const job=++renderJob;if(renderTask){try{renderTask.cancel();await renderTask.promise;}catch(e){}renderTask=null;}
+ try{
+  const page=await data.raw.pdf.getPage(modalPage);if(job!==renderJob||$('modal').hidden)return;
+  const natural=page.getViewport({scale:1}),fit=Math.min(1.7,($('pdfbody').clientWidth-50)/natural.width);
+  const view=page.getViewport({scale:Math.max(.35,fit)*modalZoom}),canvas=$('canvas'),ratio=Math.min(devicePixelRatio||1,2),ctx=canvas.getContext('2d',{alpha:false});
+  canvas.width=Math.round(view.width*ratio);canvas.height=Math.round(view.height*ratio);canvas.style.width=view.width+'px';canvas.style.height=view.height+'px';$('pagewrap').style.width=view.width+'px';$('pagewrap').style.height=view.height+'px';
+  renderTask=page.render({canvasContext:ctx,viewport:view,transform:[ratio,0,0,ratio,0,0]});await renderTask.promise;if(job!==renderJob||$('modal').hidden)return;
+  $('page').value=modalPage;$('zoomlabel').textContent=Math.round(modalZoom*100)+'%';$('prev').disabled=modalPage<=1;$('next').disabled=modalPage>=data.raw.pdf.numPages;
+  const layer=$('highlights');layer.replaceChildren();const keys=new Set(window.__highlightKeys||[]);
+  if(keys.size){const tc=await page.getTextContent();let n=0;
+   for(const item of tc.items){if(n>110)break;if(!tokenize(item.str||'').some(w=>keys.has(w)))continue;
+    const trans=pdfjsLib.Util.transform(view.transform,item.transform),height=Math.max(7,Math.hypot(trans[2],trans[3])),el=document.createElement('span');el.className='pdfhighlight';el.style.left=trans[4]+'px';el.style.top=(trans[5]-height)+'px';el.style.width=Math.max(6,item.width*view.scale)+'px';el.style.height=height+'px';layer.append(el);n++;
+   }
+  }
+ }catch(e){if(e.name!=='RenderingCancelledException')status('PDF-pagina kon niet worden getoond: '+e.message,true);}
+}
+})();
+</script></body></html>

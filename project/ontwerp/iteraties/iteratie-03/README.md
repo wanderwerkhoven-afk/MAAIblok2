@@ -1,7 +1,7 @@
-# Ontwerpiteratie 01 — SummaryCheck
+# Ontwerpiteratie 03 — SummaryCheck
 
 **Datum oorspronkelijke schets:** 27 november 2026  
-**Status:** werkend HTML-concept met echte PDF-weergave en heuristische bronvoorstellen; nog niet gevalideerd via een gebruikerstest.
+**Status:** werkend HTML-concept met echte PDF-weergave en heuristische bronvoorstellen; formatief beoordeeld door Applied AI-medestudenten; validatie met financiële analisten nog niet uitgevoerd.
 
 ## Actuele schermopbouw — één dashboard (27 november 2026)
 
@@ -22,7 +22,7 @@ De aangeleverde afbeelding is een **layoutreferentie**; de getoonde voorbeeldper
 
 De eerste handgetekende schets voorzag in een Rabobank-dashboard, uploadmogelijkheid, een samenvattingsvenster, cirkelvormige kwaliteitsindicatoren en markeringen van claims en brontekst. Daarnaast werden een LLM-judge en spaCy als mogelijke technische componenten genoemd.
 
-In eerste instantie zijn scorecirkels en fictieve claims als demonstratie uitgewerkt. In de latere revisie van iteratie 01 zijn deze **uit het actuele HTML-prototype verwijderd** en vervangen door daadwerkelijk ingelezen PDF-documenten en automatisch gevonden mogelijke bronverwijzingen.
+In eerste instantie zijn scorecirkels en fictieve claims als demonstratie uitgewerkt. In de latere revisie van iteratie 03 zijn deze **uit het actuele HTML-prototype verwijderd** en vervangen door daadwerkelijk ingelezen PDF-documenten en automatisch gevonden mogelijke bronverwijzingen.
 
 ## Bestanden
 
