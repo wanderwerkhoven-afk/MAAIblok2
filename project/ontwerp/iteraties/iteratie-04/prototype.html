@@ -31,6 +31,20 @@ header h1{font-size:clamp(28px,3vw,44px);color:var(--blue);font-style:italic;fon
 [hidden]{display:none!important}.mode-switch{display:flex;gap:5px;flex-wrap:wrap}.mode-switch .btn{padding:6px 12px}.pair{padding:5px 12px;border-left:3px solid #8290a5;background:#f4f6fa;font-size:12px;margin-bottom:5px}.pair.warn{border-color:#e87912;background:#fff4e4;color:#884300}.pair.ok{border-color:#20896c;background:#eef8f4;color:#17654e}.info{font-size:15px!important;color:var(--blue);padding:0 3px!important}.engineer h2{color:var(--blue);font-style:italic;font-weight:400}.engineer-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;min-height:0}.technical-list{overflow:auto;max-height:44vh}.technical-list article{padding:7px;border-bottom:1px solid var(--line)}#engineer-stats{background:var(--soft);padding:10px}dialog{max-width:min(540px,92vw);border:1px solid var(--line);border-radius:8px;padding:22px;color:var(--ink)}dialog::backdrop{background:#14203988}
 @media(min-width:981px) and (min-height:650px){.app{height:100dvh;max-height:100dvh;display:flex;flex-direction:column;padding:12px 24px 8px;gap:5px;overflow:hidden}.top{padding-bottom:5px}.brand{font-size:22px}header .eyebrow{margin-top:0!important}header h1{font-size:25px;margin:0}header p{font-size:12px}.controls{margin:3px 0;padding:5px 9px;gap:8px}.controls .btn,.controls select{padding:5px 9px}.status{min-height:0;margin:0;padding:5px 10px;overflow-wrap:anywhere}.loadingbar{margin:0;flex-shrink:0}.layout{flex:1;min-height:0;gap:10px}.left{min-height:0}.right{min-height:0;grid-template-rows:auto minmax(0,1fr);gap:10px}.panel{padding:10px 14px;min-height:0}.panel h2{font-size:19px;margin:0 0 6px}.right .panel:first-child{padding-bottom:8px}.summary-pdf-stage{min-height:0;max-height:none;flex:1;padding:7px}.summary-pdf-toolbar{margin:0 0 5px;padding-bottom:5px}.summfoot{padding-top:5px}.gauges{margin:5px 0;gap:5px}.ring{width:65px;height:65px}.center{font-size:20px}.gauge strong{margin:4px 0 0}.metric-note{margin:5px 0;font-size:11px}.evidence-list{min-height:0;max-height:none;margin:5px 0}.selected{max-height:65px;overflow:auto;padding:5px 8px}.explain{padding-top:5px}.notice{margin:0;padding:0;font-size:10px}.engineer{flex:1;overflow:auto}.hit{padding:6px 0}.hit p{margin:3px 0}}
 @media(max-width:980px){.engineer-grid{grid-template-columns:1fr}}
+/* Prioritize readable PDF text over fitting a whole page. */
+@media(min-width:981px) and (min-height:650px){
+.app{padding:8px 20px 6px;gap:4px}.top{padding-bottom:4px}
+header .eyebrow,header p,.panel .label{display:none}
+header h1{font-size:22px;line-height:1.3}
+.controls{margin:0;padding:4px 8px}.pair,.status{padding:4px 9px;margin:0;font-size:11px}
+.layout{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.panel h2{font-size:18px;line-height:1.3;margin:0 0 5px}.panel .sub{margin:2px 0 5px}
+.summary-pdf-stage{overflow:auto;min-height:0;max-height:none;flex:1;scrollbar-gutter:stable}
+.summary-pdf-toolbar{padding-bottom:4px;margin-bottom:4px}
+.gauges{margin:3px 0}.ring{width:60px;height:60px}.metric-note{line-height:1.3}
+.evidence .empty{padding:10px 4px;text-align:left}.evidence .sub{margin:0 0 4px}
+.notice{flex-shrink:0;line-height:1.3}.summfoot{flex-shrink:0;line-height:1.3}
+}
 </style></head>
 <body><main class="app">
 <div class="top"><div class="brand"><span>✓</span> SummaryCheck</div><div class="mode-switch" role="group" aria-label="Gebruikersmodus"><button id="mode-analyst" class="btn" aria-pressed="true">Business Analyst</button><button id="mode-engineer" class="btn alt" aria-pressed="false">AI Engineer</button></div></div>
@@ -247,7 +261,7 @@ async function renderSummaryPage(){
  const page=await item.pdf.getPage(summaryPage);if(token!==summaryRenderJob)return;
  $('summary-placeholder').hidden=true;$('summary-pdf-wrap').hidden=false;
  const natural=page.getViewport({scale:1}),stage=$('sentences');
- const scale=Math.max(.2,Math.min(1.7,(stage.clientWidth-24)/natural.width,(stage.clientHeight-18)/natural.height))*summaryZoom;
+ const scale=Math.max(.35,(stage.clientWidth-32)/natural.width)*summaryZoom;
  const viewport=page.getViewport({scale}),canvas=$('summary-pdf-canvas');
  const ratio=Math.min(window.devicePixelRatio||1,2);
  canvas.width=Math.round(viewport.width*ratio);canvas.height=Math.round(viewport.height*ratio);
