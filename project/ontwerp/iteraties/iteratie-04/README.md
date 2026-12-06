@@ -14,6 +14,11 @@ Medestudenten gespecialiseerd in Applied AI beoordeelden iteratie 3. Hun feedbac
 
 [Open prototype](prototype.html)
 
+## Verstelbare schermindeling — Window Splitter
+De verticale scheiding tussen samenvatting en evaluatie/broncontrole volgt het Window Splitter-interactiepatroon van W3C WAI-ARIA APG. De scheidingslijn blijft subtiel zichtbaar; de blauwe handgreep verschijnt bij hover, toetsenbordfocus of slepen en blijft zichtbaar bij touch. De gebruiker bepaalt de paneelbreedte (30–70%), met pijltjestoetsen als alternatief en dubbelklik voor herstel. Dit ondersteunt Nielsen-heuristieken 3 (gebruikerscontrole) en 7 (flexibiliteit), terwijl contextuele zichtbaarheid visuele drukte beperkt. Toets of gebruikers de handgreep zelfstandig ontdekken en beide panelen leesbaar blijven; volledige toegankelijkheidsvalidatie is nog niet uitgevoerd.
+
+Bron: [W3C Window Splitter Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/).
+
 ## Scope
 De bestaande PDF.js-viewer, lokale uploads en heuristische bronzoekfunctie blijven behouden. De indicatoren zijn géén feitelijke correctheids- of volledigheidsscores. Technische evaluatiemetrieken en modelvergelijking zijn nog niet geïntegreerd. De bedrijfscontrole is beperkt tot drie bekende ondernemingen; overeenkomende namen garanderen geen juiste documentversie.
 
