@@ -36,7 +36,7 @@ De test was exploratief en is uitgevoerd met een kleine groep. De uitkomsten gev
 | Voor technische onderbouwing zijn correctheid, brongebondenheid en volledigheid belangrijk. | Voor een latere technische uitwerking worden correctness, groundedness en completeness afzonderlijk onderzocht en gevalideerd met betrouwbare gelabelde data. |
 | Documenttitels en hoofdstukkoppen zijn geen inhoudelijke claims. | Titels en hoofdstukkoppen worden uitgesloten van claimcontrole, bronmatching en metriekberekeningen. |
 
-Deze punten vormen input voor een latere iteratie 5. In dit stadium is nog niet vastgesteld dat de voorgestelde aanpassingen de gevonden problemen daadwerkelijk oplossen; daarvoor is na het nieuwe ontwerp opnieuw een gebruikerstest met de doelgroep nodig.
+Deze punten vormen input voor een latere iteratie 5. In dit stadium is nog niet vastgesteld dat de voorgestelde aanpassingen de gevonden problemen daadwerkelijk oplossen. Na het nieuwe ontwerp is daarom opnieuw een gebruikerstest met de doelgroep nodig.
 
 ---
 [Naar onderzoek](Onderzoek.md) · [Naar ontwikkeling](Ontwikkeling.md) · [Naar besluiten](Besluiten-en-wijzigingen.md)
