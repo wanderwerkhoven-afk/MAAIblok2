@@ -1,0 +1,482 @@
+% Werkversie: bestaande concepttekst plus uitbreidingen naar Hestia Thuis.
+% TODO-blokken zijn schrijfopdrachten, geen onderzoeksresultaten.
+\documentclass[conference,onecolumn,a4paper]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[dutch]{babel}
+\usepackage{graphicx}
+\usepackage{cite}
+\usepackage{array}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{longtable}
+\newcommand{\todo}[1]{\par\noindent\textcolor{blue!65!black}{\textbf{Nog uitwerken:} #1}\par}
+% Plaats echte figuren in figuren/; tijdelijke kaders verdwijnen automatisch.
+\newcommand{\reviewfigure}[3]{\begin{figure}[!htbp]\centering
+\IfFileExists{figuren/#1.pdf}{\includegraphics[width=.94\linewidth]{figuren/#1.pdf}}{\IfFileExists{figuren/#1.png}{\includegraphics[width=.94\linewidth]{figuren/#1.png}}{\fbox{\parbox[c][2.8cm][c]{.85\linewidth}{\centering #2}}}}
+\caption{#3}\label{fig:#1}\end{figure}}
+\renewcommand{\abstractname}{Samenvatting}
+\renewcommand{\refname}{Referenties}
+\begin{document}
+\title{Ontwerp- en ethiekreview van een AI-ondersteund systeem voor financiële samenvattingen}
+\author{\IEEEauthorblockN{Wander Werkhoven en teamleden [aanvullen]}
+\IEEEauthorblockA{Master Applied AI, Hogeschool van Amsterdam\\
+Amsterdam, Nederland\\
+27 november 2026}}
+\maketitle
+
+
+\begin{abstract}
+
+Generatieve AI kan omvangrijke financiële documenten samenvatten, maar de geproduceerde tekst kan feitelijke onjuistheden of onvolledige informatie bevatten. Voor financiële analisten ontstaat hierdoor een behoefte aan controleerbare evaluatie van AI-samenvattingen. Binnen SummaryCheck wordt een applicatie ontworpen die oorspronkelijke documenten, gegenereerde samenvattingen en mogelijke bronverwijzingen combineert om menselijke controle te ondersteunen. Deze review beschrijft de ontwikkeling van een eerste digitaal prototype vanuit een waardepropositie, stakeholderverkenning en schetsen. In het prototype blijft de oorspronkelijke PDF-opmaak behouden en kunnen passages interactief worden geselecteerd om mogelijke bronnen te onderzoeken. De huidige bronselectie is gebaseerd op tekstoverlap en vormt nog geen gevalideerde feitelijke controle. De belangrijkste ethische vraagstukken betreffen onterecht vertrouwen, schijnzekerheid van indicatoren, menselijke verantwoordelijkheid en vertrouwelijkheid. De review onderscheidt geïmplementeerde functionaliteit van ontwerpverwachtingen en formuleert eisen voor verdere validatie.
+
+\end{abstract}
+
+\begin{IEEEkeywords}
+
+generatieve AI, samenvattingsevaluatie, factual consistency, brontraceerbaarheid, human-AI interaction, automation bias
+
+\end{IEEEkeywords}
+
+\section{Introductie}
+
+\todo{Onderbouw het probleem met financiële voorbeelden en literatuur. Leg de projectcasus, afbakening (evaluatie van samenvattingen, niet zelfstandig kredietbeslissingen) en gevolgen van fouten uit.}
+
+
+
+Financiële jaarverslagen en kredietrapporten bevatten informatie over bedrijfsresultaten, risico’s, verplichtingen en financiële ontwikkelingen. Generatieve taalmodellen kunnen deze informatie samenvatten, waardoor gebruikers mogelijk sneller een overzicht krijgen. Een samenvatting is echter niet noodzakelijk feitelijk consistent met het oorspronkelijke document. Maynez et al. \cite{ref1} onderzochten dit probleem bij abstractive summarization en beschrijven dat gegenereerde tekst uitspraken kan bevatten die niet door de invoer worden ondersteund.
+
+Bij financiële documentanalyse is dit relevant omdat de interpretatie van cijfers afhankelijk kan zijn van onder meer verslagperiode, eenheid en context. Een onjuist percentage of weggelaten beperking kan de betekenis van een financiële uitspraak veranderen. Het controleren van een samenvatting vereist daarom meer dan het beoordelen van leesbaarheid of compactheid.
+
+SummaryCheck wordt ontwikkeld als ondersteunende evaluatielaag tussen een AI-samenvatting en de analist. Het beoogde systeem moet mogelijke afwijkingen identificeren, relevante bronpassages beschikbaar maken en resultaten begrijpelijk presenteren. De analist behoudt de uiteindelijke verantwoordelijkheid voor het gebruik van de informatie.
+
+De centrale ontwerpvraag luidt:
+
+\begin{quote}
+Hoe kan een AI-ondersteunde applicatie financiële analisten helpen om de betrouwbaarheid van AI-gegenereerde samenvattingen te beoordelen, terwijl evaluatieresultaten begrijpelijk en controleerbaar blijven en de uiteindelijke beslissing bij de analist ligt?
+\end{quote}
+
+Deze review verantwoordt de huidige ontwerpkeuzes en onderzoekt de ethische risico’s daarvan. De beschreven functionaliteit betreft een prototype; effecten op beoordelingstijd en besliskwaliteit zijn nog niet empirisch vastgesteld.
+
+\section{Achtergrond}
+
+\subsection{Technologische context}
+
+\todo{Vergelijk bronzoekmethoden, factual consistency, numerieke verificatie en LLM-as-a-judge. Leg uit welke onderdelen daadwerkelijk bestaan en welke nog worden onderzocht.}
+
+
+
+Het evalueren van automatisch gegenereerde samenvattingen kent verschillende kwaliteitsdimensies. Fabbri et al. \cite{ref2} onderzochten automatische evaluatiematen in relatie tot menselijke beoordelingen en onderscheiden onder andere consistentie, coherentie, vloeiendheid en relevantie. Deze dimensies hebben verschillende betekenissen. Een grammaticaal correcte samenvatting kan bijvoorbeeld alsnog feitelijke fouten bevatten.
+
+Voor SummaryCheck staat factual consistency centraal: de vraag of uitspraken in een samenvatting worden ondersteund door het oorspronkelijke document. Kryściński et al. \cite{ref3} ontwikkelden een methode voor het beoordelen van feitelijke consistentie, waarbij ook bronfragmenten kunnen worden aangewezen. Hun onderzoek vormt een directe onderbouwing voor het ontwerpprincipe om beoordelingen te verbinden aan controleerbare bronpassages. De gerapporteerde resultaten kunnen echter niet rechtstreeks worden overgenomen voor financiële documenten, omdat de onderzochte datasets en omstandigheden verschillen.
+
+Een mogelijke toekomstige uitbreiding is een retrieval- en verificatiepipeline waarin relevante bronpassages worden opgehaald voordat een claim wordt beoordeeld. De RAG-benadering van Lewis et al. \cite{ref4} biedt hiervoor een technisch uitgangspunt, maar toont op zichzelf niet aan dat financiële claims betrouwbaar kunnen worden geverifieerd.
+
+\subsection{Stakeholders en gebruikscontext}
+
+\todo{Beschrijf analisten en het AI-ontwikkelteam afzonderlijk: taken, belangen, macht, conflicterende behoeften. Verifieer overige rollen met opdrachtgever.}
+
+
+\reviewfigure{01_huidig_proces}{Huidig proces zonder SummaryCheck}{Huidige controle van een AI-samenvatting zonder SummaryCheck; valideren met analisten.}
+
+
+
+\reviewfigure{02_stakeholdermap}{Stakeholdermap}{Stakeholdermap van SummaryCheck: rollen, belangen en invloed.}
+
+
+
+De primaire doelgroep van SummaryCheck bestaat uit financiële analisten die samenvattingen beoordelen voordat informatie voor verdere analyse wordt gebruikt. Vanuit de projectcasus is daarnaast een AI-engineerperspectief onderscheiden. De analist heeft vermoedelijk vooral behoefte aan begrijpelijke resultaten en directe broncontrole, terwijl een engineer inzicht nodig heeft in fouttypen, evaluatiematen en reproduceerbaarheid.
+
+Andere mogelijk relevante stakeholders zijn risk- en compliancemedewerkers, leidinggevenden en informatiebeveiligingsspecialisten. Deze rollen zijn vooralsnog geïdentificeerd vanuit de projectcontext; hun daadwerkelijke belangen en invloed zijn nog niet onderzocht.
+
+Om deze aannames te toetsen, is een schriftelijke vragenlijst voor Rabobank voorbereid. De vragen behandelen de huidige controlepraktijk, kritieke fouten, vertrouwen in AI, menselijke verantwoordelijkheid en acceptatievoorwaarden. De antwoorden waren op de peildatum nog niet beschikbaar.
+
+
+\subsection{Stakeholderonderzoek}
+
+
+\todo{Beschrijf onderzoeksvragen, werving, rol deelnemers, datum, methode, toestemming en analyse. Maak onderscheid tussen voorbereide vragenlijst en daadwerkelijk verzamelde data. Verwijs naar bijlage~\ref{app:interviews}.}
+
+De interviewopzet en vragenlijst voor het stakeholderonderzoek zijn opgenomen in bijlage~\ref{app:interviews}.
+
+
+\reviewfigure{03_empathymap}{Empathy map analist / AI-ontwikkelteam}{Empathy map(s): zeggen, denken, voelen en doen; duidelijke scheiding tussen aannames en bewijs.}
+
+\reviewfigure{04_value_proposition}{Value proposition canvas}{Waardepropositie per primaire gebruiker: jobs, pains, gains en bijbehorende oplossingen.}
+\subsection{Ethische en maatschappelijke context}
+
+Bij geautomatiseerde ondersteuning bestaat het risico dat gebruikers systeemuitkomsten onvoldoende kritisch beoordelen. Parasuraman en Riley \cite{ref5} beschrijven verschillende vormen van onjuist gebruik en afhankelijkheid van automatisering. Voor SummaryCheck vormt dit een relevant theoretisch risico, zonder dat daarmee is vastgesteld dat dergelijke effecten bij de beoogde gebruikers daadwerkelijk optreden.
+
+Een tweede aandachtspunt betreft de presentatie van onzekerheid. Een score kan exact lijken, terwijl de betekenis afhankelijk is van de meetmethode. Daarom moet duidelijk zijn of een percentage woordoverlap, dekking of daadwerkelijke correctheid betreft.
+
+Ten slotte brengt documentverwerking mogelijke vertrouwelijkheidsrisico’s met zich mee. Wanneer persoonsgegevens worden verwerkt, gelden onder meer de beginselen van gegevensminimalisatie en doelbinding uit de AVG \cite{ref6}.
+
+Voor interne financiële informatie kunnen aanvullende organisatorische eisen gelden.
+
+\subsection{Rol van AI binnen de oplossing}
+
+Binnen de beoogde oplossing verwerkt AI informatie en stelt zij mogelijke bronverwijzingen en beoordelingen voor. De analist interpreteert de uitkomst en beslist over het verdere gebruik van de samenvatting.
+
+Amershi et al. \cite{ref7} formuleren richtlijnen voor human-AI interaction, waaronder het duidelijk communiceren van mogelijkheden, het ondersteunen van correctie en het behouden van gebruikerscontrole. Deze richtlijnen vormen een passende basis voor de taakverdeling binnen SummaryCheck.
+
+Het huidige prototype automatiseert uitsluitend PDF-verwerking, tekstselectie en heuristisch bronzoeken. Een gevalideerde AI-beoordelaar is nog niet geïmplementeerd.
+
+
+\subsection{Mate van automatisering}
+
+
+\todo{Gebruik het tien-niveausmodel uit de ontwerples (Kore, figuur 3-10; exacte bron controleren). Beoordeel sense-making, beslissen en handelen afzonderlijk. Motiveer huidig en beoogd niveau, waarom lager/hoger onwenselijk kan zijn; onderscheid bronzoeken van daadwerkelijk verifiëren.}
+
+
+\reviewfigure{05_automatisering}{Level of automation (huidig en beoogd)}{Taakverdeling tussen AI en analist en plaatsing op het automatiseringsmodel.}
+\section{Requirements}
+
+\todo{Koppel elk ID aan een bron (literatuur, opdracht, stakeholderbewijs), MoSCoW-prioriteit, meetbaar acceptatiecriterium en test. Bevestig voorlopige eisen; voeg technische robuustheid, bronverwijzingen, privacy, toegangscontrole en audittrail toe waar gerechtvaardigd. Zie bewijs/requirements.csv.}
+
+
+
+De voorlopige requirements volgen uit de projectcasus, ontwerpverkenning en geïdentificeerde risico’s. Zij moeten na stakeholderonderzoek worden aangescherpt. De prioriteiten zijn aangegeven volgens MoSCoW.
+
+\subsection{Functionele en technische requirements}
+
+\textbf{F1 — Documentinvoer (Must).} Het systeem moet een origineel financieel document en een bijbehorende samenvatting kunnen verwerken.
+
+\textbf{F2 — Documentgetrouwe weergave (Must).} Gebruikers moeten de originele documentopmaak en paginering kunnen raadplegen.
+
+\textbf{F3 — Brontraceerbaarheid (Must).} Een geselecteerde claim moet aan een relevante bronpassage gekoppeld kunnen worden, inclusief paginanummer.
+
+\textbf{F4 — Onderscheidende kwaliteitsdimensies (Must).} Indicatoren moeten vermelden welke eigenschap wordt gemeten en mogen geen ongedefinieerde betrouwbaarheid suggereren.
+
+\textbf{F5 — Feitelijke verificatie (Should).} Een toekomstige evaluatiemodule moet ondersteuning, tegenstrijdigheid en onvoldoende bewijs kunnen onderscheiden.
+
+\textbf{F6 — Numerieke controle (Should).} Financiële bedragen, percentages, periodes en eenheden moeten op consistentie gecontroleerd kunnen worden.
+
+\subsection{Ethische en juridische requirements}
+
+\textbf{E1 — Menselijke controle (Must).} Het systeem mag niet zelfstandig bepalen of een financieel oordeel wordt overgenomen.
+
+\textbf{E2 — Transparantie (Must).} De gebruikte controlemethode en haar beperkingen moeten begrijpelijk worden gecommuniceerd.
+
+\textbf{E3 — Onzekerheid (Must).} Ontbrekend bewijs en technische evaluatiefouten mogen niet als een positieve beoordeling verschijnen.
+
+\textbf{E4 — Gegevensbescherming (Must).} Verwerking van vertrouwelijke informatie vereist passende afspraken over toegang, opslag en gegevensdeling.
+
+\textbf{E5 — Correctiemogelijkheid (Should).} Gebruikers moeten onjuiste beoordelingen kunnen signaleren en corrigeren.
+
+\subsection{Organisatorische requirements}
+
+\textbf{O1 — Begrijpelijkheid (Must).} Analisten moeten zonder gespecialiseerde AI-kennis bronverwijzingen kunnen controleren.
+
+\textbf{O2 — Reproduceerbaarheid (Should).} Documentversies, modelinstellingen en evaluatie-uitkomsten moeten herleidbaar zijn.
+
+\textbf{O3 — Acceptatiecriteria (Should).} Betrokken stakeholders moeten bepalen welke fouttypen en prestatieniveaus voor praktisch gebruik acceptabel zijn.
+
+\section{Methodologie}
+
+\subsection{Ontwerpproces en AI Breakdown}
+
+\todo{Beschrijf systeemgrenzen, inputs, PDF-parsing, claimselectie, retrieval, eventuele verificatie, indicatoren en menselijke vervolgbeslissing. Markeer huidige versus geplande componenten.}
+
+
+Figuur~\ref{fig:06_ai_breakdown} laat zien uit welke onderdelen de AI-controle bestaat. De samenvatting en het jaarverslag worden eerst ingelezen. Daarna controleert het systeem de vorm en deelt het de samenvatting op in afzonderlijke beweringen. BM25 zoekt per bewering naar mogelijke bronpassages. Een lokaal taalmodel beoordeelt vervolgens de juistheid, relevantie en volledigheid. De uitkomsten komen samen in een scorecard. De analist gebruikt deze informatie als ondersteuning en neemt zelf de uiteindelijke beslissing.
+
+\reviewfigure{06_ai_breakdown}{AI Breakdown}{AI Breakdown van de controlepipeline, van het inlezen van de documenten tot de uiteindelijke beoordeling door de analist.}
+
+De happy flow in Figuur~\ref{fig:08_happy_flow} beschrijft het gewenste proces wanneer alle stappen goed verlopen. Per bewering zoekt het systeem passende passages en controleert het taalmodel of de feiten worden ondersteund en relevant zijn. Daarna wordt de scorecard aan de analist getoond. Wanneer er geen zware of lichte meldingen zijn, kan de analist de samenvatting goedkeuren.
+
+\reviewfigure{08_happy_flow}{Happy flow}{Happy flow waarin de samenvatting per bewering wordt gecontroleerd en de analist op basis van de scorecard de uiteindelijke beslissing neemt.}
+
+
+SummaryCheck is ontwikkeld via een iteratieve ontwerpaanpak. De eerste fase bestond uit een waardepropositie en een voorlopige stakeholderanalyse. Vervolgens zijn human-AI design patterns geselecteerd en vertaald naar mogelijke interface-elementen en gebruikersacties.
+
+Deze activiteiten zijn gedocumenteerd in het ontwerpdossier van de projectrepository. Het materiaal vertegenwoordigt ontwerpbeslissingen en hypothesen; er zijn nog geen formele stakeholder- of gebruikerstestresultaten beschikbaar.
+
+\subsection{Iteratie 1: ruwe schets en informatiehiërarchie}
+
+
+\reviewfigure{07_schets}{Oorspronkelijke whiteboardschets}{Iteratie 1: oorspronkelijke schets met informatiehiërarchie en broncontrole.}
+
+
+
+De oorspronkelijke whiteboardschets toont een samenvatting aan de linkerzijde, drie cirkelindicatoren rechtsboven en broncontrole rechtsonder. Geselecteerde tekstpassages zijn door middel van markeringen herkenbaar.
+
+De indeling is bedoeld om de samenvatting centraal te stellen en aanvullende informatie beschikbaar te maken wanneer de gebruiker een uitspraak onderzoekt. De onderliggende ontwerpverwachting is dat deze ruimtelijke relatie het terugvinden van broninformatie begrijpelijker maakt. Dit moet nog worden getest.
+
+
+\subsection{Iteratie 2: paper prototype}
+
+
+\todo{Maak schermen voor document openen, evaluatieoverzicht, claimselectie, bronpaneel, onvoldoende bewijs/tegenstrijdigheid en besluit. Documenteer wat echt gemaakt is en hoe dit is geëvalueerd.}
+
+
+\reviewfigure{10_paper_prototype}{Paper prototype (A-F)}{Paper prototype: opeenvolgende schermen en handelingen.}
+
+\subsection{Paper-prototype-evaluatie}
+
+
+\todo{Leg deelnemers, taken, think-aloud, observaties en beslisregels vast; noteer feedback en concrete wijzigingen. Indien niet uitgevoerd: plan en status expliciet benoemen.}
+
+\subsection{Iteratie 3: digitaal prototype}
+
+\todo{Voeg versienummer, datum, screenshots en concrete verschillen met paper prototype toe. Licht functies, status en technische beperkingen toe.}
+
+
+
+
+\reviewfigure{09_digitaal}{Digitaal dashboard}{Digitaal prototype: documentweergave, indicatoren en broncontrole.}
+
+
+
+De eerste digitale versie vertaalde de schets naar een interactief HTML-dashboard met demonstratiegegevens. Hierbij werden fictieve percentages gebruikt om de cirkelindicatoren vorm te geven.
+
+Tijdens verdere uitwerking werd vastgesteld dat deze presentatie onvoldoende onderscheid maakte tussen illustratieve uitkomsten en daadwerkelijk berekende evaluaties. Daarom zijn de fictieve kwaliteitspercentages verwijderd. De cirkels tonen nu het aandeel onderzochte zinnen waarvoor een mogelijke bron is gevonden, het aandeel zonder voorstel en een indicatieve tekstreductie. De eerste twee indicatoren betreffen een beperkte selectie zinnen en zijn geen maat voor feitelijke correctheid.
+
+Vervolgens is het prototype uitgebreid met echte PDF-invoer en documentweergave. Bij de huidige implementatie blijft de originele opmaak van de samenvatting behouden door de PDF rechtstreeks te renderen. Een interactieve tekstlaag maakt het mogelijk om passages bij hover geel te markeren.
+
+Na selectie van een passage zoekt de applicatie mogelijke bronpagina’s op basis van tekstoverlap. De gebruiker kan deze passages openen in de originele PDF. De zoekmethode selecteert vergelijkbare tekst, maar beoordeelt nog niet of de bron de claim inhoudelijk ondersteunt.
+
+\subsection{Onderbouwing met design patterns}
+
+De ontwerpkeuzes sluiten aan bij verschillende richtlijnen van Amershi et al. \cite{ref7}.
+
+Ten eerste moet de applicatie haar mogelijkheden duidelijk communiceren. Dit is verwerkt door fictieve correctheidsscores te verwijderen en expliciet onderscheid te maken tussen tekstoverlap en feitelijke verificatie.
+
+Ten tweede moet het systeem informatie aanbieden die de gebruiker helpt de output te begrijpen. Daarom wordt een geselecteerde samenvattingspassage verbonden aan mogelijke bronfragmenten en de originele documentpagina.
+
+Ten derde moet de gebruiker kunnen ingrijpen wanneer AI-uitkomsten tekortschieten. In het huidige prototype kan de analist zelfstandig bronmateriaal onderzoeken; een volledige feedback- en correctieworkflow moet nog worden geïmplementeerd.
+
+Deze richtlijnen ondersteunen de ontwerpkeuzes theoretisch. Hun effectiviteit binnen SummaryCheck is nog niet aangetoond.
+
+De geannoteerde bronnen die als onderbouwing voor het ontwerp worden gebruikt, zijn opgenomen in bijlage~\ref{app:annotated-sources}.
+
+\subsection{Testopzet en geplande validatie}
+
+\todo{Definieer taken, documentset, referentieclaims, deelnemers, instructies, succescriteria en meetmethode. Meet juistheid van acties, interpretatie van indicatoren, broncontrole, tijd en ervaren vertrouwen. Noteer context en beperkingen; zie bijlage~\ref{app:testscenarios}.}
+
+De testscenario's en het evaluatieformulier zijn opgenomen in bijlage~\ref{app:testscenarios}.
+
+
+
+De voorbereidende schriftelijke vragenlijst voor Rabobank moet inzicht geven in gebruikersbehoeften en acceptatievoorwaarden.
+
+Daarna is een taakgebaseerde prototype-evaluatie voorzien. Deelnemers krijgen situaties met correcte, onjuiste en onvoldoende onderbouwde samenvattingsclaims. Daarbij worden de gekozen vervolghandeling, het gebruik van bronverwijzingen, de interpretatie van indicatoren en de benodigde beoordelingstijd geregistreerd.
+
+Voor toekomstige AI-verificatie is daarnaast een handmatig geannoteerde testset nodig. Bronselectie en claimclassificatie moeten afzonderlijk worden geëvalueerd, bijvoorbeeld met Recall@3 en precision, recall en F1-score.
+
+\section{Resultaten}
+
+
+\subsection{Resultaten stakeholderonderzoek}
+
+
+\todo{Rapporteer daadwerkelijke bevindingen per thema met anonieme respondentcodes, korte citaten indien toegestaan en afwijkende opvattingen. Vertaal bevindingen naar ontwerpkeuzes en requirements. Nog geen resultaten invullen zonder bewijs.}
+
+\subsection{Ontwerpresultaten}
+
+De huidige ontwerpiteratie heeft een interactief single-page dashboard opgeleverd. Het systeem kan oorspronkelijke documenten en AI-samenvattingen als PDF inlezen, de opmaak van de samenvatting behouden en tekstpassages interactief selecteerbaar maken.
+
+Daarnaast zijn drie beschrijvende indicatoren geïmplementeerd en kunnen mogelijke bronfragmenten worden getoond. De oorspronkelijke bronpagina is vanuit het dashboard toegankelijk.
+
+
+\subsection{Resultaten prototype-evaluaties}
+
+
+\todo{Maak per iteratie de keten zichtbaar: observatie, feedback, ontwerpbeslissing, wijziging, herbeoordeling. Voeg echte voor/na-screenshots toe.}
+
+
+\reviewfigure{11_iteraties}{Vergelijking ontwerpiteraties}{Voor en na: concrete wijzigingen op basis van vastgelegde feedback.}
+\subsection{Beperkingen van de implementatie}
+
+De huidige koppeling tussen samenvatting en bron is gebaseerd op woordoverlap. Daardoor kan een passage worden geselecteerd die dezelfde terminologie bevat, maar een andere betekenis heeft. Ook kunnen relevante passages worden gemist wanneer de bron een andere formulering gebruikt.
+
+Het prototype heeft daarom nog geen gevalideerde feitelijke evaluatiefunctionaliteit. De drie indicatoren mogen niet worden geïnterpreteerd als een oordeel over de betrouwbaarheid van de samenvatting.
+
+\subsection{Stakeholder- en gebruikerstesten}
+
+\todo{Rapporteer per scenario aantal deelnemers, taakresultaat, gemaakte fouten, tijd en interpretatie; onderscheid peers van daadwerkelijke eindgebruikers. Werk de bestaande concepttekst bij zodra data zijn verzameld.}
+
+
+
+De stakeholdervragenlijst en gebruikerstesten zijn nog niet uitgevoerd. Daardoor kan nog niet worden vastgesteld of analisten de gekozen interface begrijpen, welke functies zij belangrijk vinden en of bronverwijzingen daadwerkelijk tijd besparen.
+
+De huidige resultaten betreffen uitsluitend ontwerp- en implementatie-uitkomsten.
+
+\section{Evaluatie}
+
+\subsection{Evaluatie van ontwerpkeuzes}
+
+De belangrijkste ontwerpwijziging betreft de overgang van fictieve kwaliteitsscores naar indicatoren die rechtstreeks uit documentverwerking worden afgeleid. Deze wijziging is bedoeld om te voorkomen dat gebruikers visuele uitkomsten verwarren met gevalideerde AI-beoordelingen.
+
+Een tweede keuze is het behouden van de originele PDF-opmaak. Hierdoor kan de analist een passage beoordelen binnen de visuele context waarin deze oorspronkelijk is gepresenteerd.
+
+Ten derde is gekozen voor broncontrole binnen hetzelfde dashboard. Het openen van een mogelijke bronpassage vormt een directe vervolgactie op het selecteren van een zin. Of dit efficiënter is dan een afzonderlijke documentviewer, moet nog worden onderzocht.
+
+
+\subsection{Toegepaste designprincipes en patterns}
+
+
+\todo{Maak per pattern de verbinding tussen gebruikersprobleem, ontwerprichtlijn, UI-element (knop, kleur, label, melding), reden en evaluatie. Denk aan duidelijke mogelijkheden, handelingsgerichte labels, low confidence results, correctie/feedback, human control. Verifieer namen en bronnen.}
+
+
+\reviewfigure{12_designpatterns}{Design patterns in dashboard}{Geannoteerde screenshots: concrete toepassing van human-AI-ontwerppatronen.}
+\subsection{AI-onzekerheid en foutafhandeling}
+
+\todo{Werk afzonderlijk ondersteuning, tegenstrijdigheid, onvoldoende bewijs en technische fout uit. Definieer UI-melding, toegestane acties en herstelroute; geen groen vinkje op basis van tekstoverlap alleen.}
+
+
+Figuur~\ref{fig:13_error_flow} toont hoe het systeem omgaat met verschillende resultaten en fouten. Een ondersteunde bewering krijgt geen melding. Bij een onjuiste verwijzing volgt een lichte melding met de juiste pagina. Een tegenspraak, ontbrekend bewijs of een onbruikbaar antwoord leidt tot een zware melding. Vormproblemen worden als een zacht signaal getoond. Bij een technische fout stopt de controle en wordt geen scorecard gemaakt.
+
+\reviewfigure{13_error_flow}{Error flow}{Error flow met afzonderlijke meldingen voor ondersteuning, een onjuiste verwijzing, tegenspraak, ontbrekend bewijs, vormproblemen en technische fouten.}
+
+
+Een evaluatiesysteem moet onderscheid maken tussen verschillende oorzaken van onzekerheid. Er kan onvoldoende relevante broninformatie beschikbaar zijn, de zoekmethode kan een passage missen of de verwerking kan technisch mislukken. Deze situaties rechtvaardigen verschillende meldingen.
+
+Een gevonden bronpassage is evenmin automatisch een bevestiging van een claim. Voor toekomstige AI-verificatie zijn daarom afzonderlijke statussen nodig voor ondersteuning, tegenstrijdigheid, onvoldoende bewijs en evaluatiefalen.
+
+G-Eval van Liu et al. \cite{ref8} laat zien dat LLM’s kunnen worden gebruikt voor automatische beoordeling van gegenereerde teksten, maar bespreekt ook beperkingen en mogelijke beoordelingsbias. Een toekomstige LLM-judge moet daarom worden getoetst aan onafhankelijke menselijke referentieannotaties voordat de resultaten als betrouwbaar worden gepresenteerd.
+
+\section{Ethische afwegingen}
+
+\subsection{Efficiëntie versus zorgvuldigheid}
+
+SummaryCheck beoogt het controleproces van financiële samenvattingen te ondersteunen door relevante bronpassages sneller toegankelijk te maken. Het risico bestaat echter dat gebruikers minder zelfstandig controleren wanneer een systeem direct een ogenschijnlijk geschikte bron toont.
+
+Het onderzoek van Parasuraman en Riley \cite{ref5} vormt een theoretische basis voor dit risico van onjuist automatiseringsgebruik. Het is nog niet onderzocht of SummaryCheck daadwerkelijk tot dergelijke effecten leidt.
+
+De effectiviteit van het ontwerp moet daarom niet alleen worden beoordeeld op tijdwinst, maar ook op het correct herkennen van fouten.
+
+\subsection{Transparantie versus schijnzekerheid}
+
+Een cirkelindicator kan een helder overzicht bieden, maar ook een te grote mate van zekerheid suggereren. Wanneer het percentage uitsluitend beschrijft hoeveel tekstmatches zijn gevonden, mag het niet als correctheidsmaat worden gepresenteerd.
+
+Dit spanningsveld is verwerkt in de keuze om kwaliteitspercentages niet te simuleren. Toch kan ook een correct gelabelde indicator verkeerd worden begrepen. Toekomstig gebruikersonderzoek moet uitwijzen welke uitleg noodzakelijk is.
+
+\subsection{Automatisering versus menselijke verantwoordelijkheid}
+
+Automatische bronselectie kan analisten ondersteunen, maar kan hun oordeel ook beïnvloeden. Daarom moet het mogelijk blijven om het originele document zelfstandig te raadplegen en een voorgesteld resultaat af te wijzen.
+
+De uitgangspunten van Amershi et al. \cite{ref7} ondersteunen het bieden van mogelijkheden voor correctie en herstel. Voor SummaryCheck moet menselijke controle verder worden uitgewerkt in concrete handelingen, waaronder het corrigeren van bronmatches en het registreren van een afwijkend oordeel.
+
+\subsection{Vertrouwelijkheid en gegevensbescherming}
+
+Hoewel de huidige demonstratie openbare jaarverslagen gebruikt, kunnen toekomstige toepassingen vertrouwelijke financiële documenten bevatten. Bij persoonsgegevens moeten onder andere gegevensminimalisatie en passende bescherming worden toegepast \cite{ref6}.
+
+Bij integratie van externe AI-modellen moet expliciet worden vastgesteld welke informatie wordt verzonden, waar verwerking plaatsvindt en wie toegang krijgt. Lokale PDF-weergave in het prototype vormt nog geen bewijs dat een toekomstige backend aan alle beveiligingsvereisten voldoet.
+
+
+\subsection{Beperkingen en mogelijke ongewenste effecten}
+
+
+\todo{Onderzoek automation bias, overmatig vertrouwen, gemiste kritieke claims, onnodig wantrouwen, extra werk en verantwoordelijkheidsverschuiving. Benoem beperkingen van steekproef, testdocumenten en huidige techniek. Leg mitigaties en resterende risico’s vast.}
+
+\section{Conclusie}
+
+\todo{Herschrijf na evaluatie: beantwoord de ontwerpvraag uitsluitend met aantoonbare resultaten. Maak onderscheid tussen ontwerpkwaliteit, werking en gevalideerde gebruikerswaarde.}
+
+
+
+\subsection{Beantwoording van de ontwerpvraag}
+
+De eerste ontwerpiteratie van SummaryCheck laat zien hoe een applicatie financiële analisten kan ondersteunen bij het onderzoeken van AI-samenvattingen. De combinatie van originele PDF-weergave, interactieve tekstselectie en mogelijke bronverwijzingen maakt een controleerbare gebruikersroute mogelijk.
+
+De keuze om fictieve kwaliteitsscores te verwijderen en de beperkingen van tekstoverlap expliciet te maken, sluit aan bij de ontwerpdoelen transparantie en verantwoord vertrouwen.
+
+De centrale ontwerpvraag is hiermee gedeeltelijk beantwoord op ontwerp- en implementatieniveau. Of het systeem daadwerkelijk leidt tot snellere en betere beoordelingen, kan pas na gebruikersonderzoek en gevalideerde AI-evaluatie worden vastgesteld.
+
+\subsection{Terugkoppeling requirements}
+
+\todo{Vervang te toetsen door voldaan, gedeeltelijk, niet voldaan of niet getest op basis van aantoonbaar bewijs.}
+\begin{longtable}{p{.31\linewidth}p{.19\linewidth}p{.42\linewidth}}
+\caption{Terugkoppeling per requirement}\label{tab:requirements}\\
+\hline ID en eis & Status & Toelichting / bewijs / vervolg\\ \hline
+\endfirsthead
+\hline ID en eis & Status & Toelichting / bewijs / vervolg\\ \hline
+\endhead
+F1 Documentinvoer & Te toetsen & Bewijs, test en vervolg invullen. \\
+F2 Documentgetrouwe weergave & Te toetsen & Bewijs, test en vervolg invullen. \\
+F3 Brontraceerbaarheid & Te toetsen & Bewijs, test en vervolg invullen. \\
+F4 Onderscheidende kwaliteitsdimensies & Te toetsen & Bewijs, test en vervolg invullen. \\
+F5 Feitelijke verificatie & Te toetsen & Bewijs, test en vervolg invullen. \\
+F6 Numerieke controle & Te toetsen & Bewijs, test en vervolg invullen. \\
+E1 Menselijke controle & Te toetsen & Bewijs, test en vervolg invullen. \\
+E2 Transparantie & Te toetsen & Bewijs, test en vervolg invullen. \\
+E3 Onzekerheid & Te toetsen & Bewijs, test en vervolg invullen. \\
+E4 Gegevensbescherming & Te toetsen & Bewijs, test en vervolg invullen. \\
+E5 Correctiemogelijkheid & Te toetsen & Bewijs, test en vervolg invullen. \\
+O1 Begrijpelijkheid & Te toetsen & Bewijs, test en vervolg invullen. \\
+O2 Reproduceerbaarheid & Te toetsen & Bewijs, test en vervolg invullen. \\
+O3 Acceptatiecriteria & Te toetsen & Bewijs, test en vervolg invullen. \\
+\hline\end{longtable}
+
+\subsection{Vervolg}
+
+\todo{Formuleer een top en tip uit de evaluatie, prioriteer verbeterpunten en koppel vervolgacties aan requirement-ID’s.}
+
+
+
+De volgende stap is het verwerken van de Rabobank-vragenlijst en het aanscherpen van de requirements. Vervolgens moeten gebruikers het prototype beoordelen aan de hand van concrete documentcontroles.
+
+Parallel hieraan kan een claimverificatiepipeline worden ontwikkeld die bronselectie combineert met inhoudelijke beoordeling. De prestaties moeten onafhankelijk worden gemeten voordat kwaliteitsindicatoren of automatische routeadviezen als betrouwbare ondersteuning worden gepresenteerd.
+
+\begin{thebibliography}{8}
+
+\bibitem{ref1} J. Maynez, S. Narayan, B. Bohnet en R. McDonald, “On Faithfulness and Factuality in Abstractive Summarization,” in Proc. ACL, 2020, pp. 1906–1919. [Online]. Beschikbaar: \url{https://aclanthology.org/2020.acl-main.173/}
+
+\bibitem{ref2} A. R. Fabbri et al., “SummEval: Re-evaluating Summarization Evaluation,” Transactions of the Association for Computational Linguistics, vol. 9, pp. 391–409, 2021. doi: 10.1162/tacl\_a\_00373.
+
+\bibitem{ref3} W. Kryściński, B. McCann, C. Xiong en R. Socher, “Evaluating the Factual Consistency of Abstractive Text Summarization,” in Proc. EMNLP, 2020, pp. 9332–9346. [Online]. Beschikbaar: \url{https://aclanthology.org/2020.emnlp-main.750/}
+
+\bibitem{ref4} P. Lewis et al., “Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks,” in Advances in Neural Information Processing Systems, vol. 33, 2020. [Online]. Beschikbaar: \url{https://arxiv.org/abs/2005.11401}
+
+\bibitem{ref5} R. Parasuraman en V. Riley, “Humans and Automation: Use, Misuse, Disuse, Abuse,” Human Factors, vol. 39, no. 2, pp. 230–253, 1997. doi: 10.1518/001872097778543886.
+
+\bibitem{ref6} Europees Parlement en Raad, “Verordening (EU) 2016/679 betreffende de bescherming van natuurlijke personen in verband met de verwerking van persoonsgegevens,” 2016, art. 5. [Online]. Beschikbaar: \url{https://eur-lex.europa.eu/eli/reg/2016/679/oj}
+
+\bibitem{ref7} S. Amershi et al., “Guidelines for Human-AI Interaction,” in Proc. CHI, 2019, paper 3, pp. 1–13. doi: 10.1145/3290605.3300233.
+
+\bibitem{ref8} Y. Liu et al., “G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment,” in Proc. EMNLP, 2023. [Online]. Beschikbaar: \url{https://aclanthology.org/2023.emnlp-main.153/}
+
+\end{thebibliography}
+
+
+\appendices
+\section{Interviewopzet en vragenlijst}
+\label{app:interviews}
+\todo{Voeg definitieve vragenlijst, introductie, toestemming en respondentrollen toe. Bewaar gevoelige ruwe data uitsluitend in een passende afgeschermde omgeving.}
+\subsection{Analisten}
+\begin{enumerate}
+\item Hoe controleert u momenteel een AI-gegenereerde financiële samenvatting?
+\item Welke fouten zijn kritisch (bedrag, periode, eenheid, ontbrekende context)?
+\item Welke broninformatie is nodig om een claim te beoordelen?
+\item Wat zou u doen bij een ondersteunde, tegenstrijdige of onvoldoende onderbouwde claim?
+\item Wanneer vertrouwt u de samenvatting voldoende om verder te werken, en welke controles blijven nodig?
+\end{enumerate}
+\subsection{AI-ontwikkelteam}
+\begin{enumerate}
+\item Welke informatie is nodig om een mislukte evaluatie te reproduceren?
+\item Hoe moeten fouttypen, bronmatches, modelversies en onzekerheid worden weergegeven?
+\item Welke criteria en testdata zijn nodig voordat scores als betrouwbaar mogen worden gepresenteerd?
+\end{enumerate}
+\section{Geannoteerde bronnen}
+\label{app:annotated-sources}
+\todo{Werk iedere bron uit met type onderzoek, onderzoeksvraag, methode/data, kernbevinding, beperkingen en concrete toepassing op SummaryCheck. Verifieer brongegevens.}
+\subsection{Bron 1}
+\todo{Annotatie bij \cite{ref1}.}
+\subsection{Bron 2}
+\todo{Annotatie bij \cite{ref2}.}
+\subsection{Bron 3}
+\todo{Annotatie bij \cite{ref3}.}
+\subsection{Bron 4}
+\todo{Annotatie bij \cite{ref4}.}
+\subsection{Bron 5}
+\todo{Annotatie bij \cite{ref5}.}
+\subsection{Bron 6}
+\todo{Annotatie bij \cite{ref6}.}
+\subsection{Bron 7}
+\todo{Annotatie bij \cite{ref7}.}
+\subsection{Bron 8}
+\todo{Annotatie bij \cite{ref8}.}
+\section{Testscenario's en evaluatieformulier}
+\label{app:testscenarios}
+\todo{Gebruik de scenario’s in bewijs/testscenarios.csv; registreer per deelnemer de verwachte en werkelijke actie, broninspectie, begrip van de status, tijd en opmerkingen. Vul alleen gemeten gegevens in.}
+\end{document}
