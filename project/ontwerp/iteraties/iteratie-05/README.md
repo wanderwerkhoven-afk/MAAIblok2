@@ -36,6 +36,7 @@ Dit was een kwalitatieve, exploratieve test met een kleine steekproef. De aantal
 |---|---|---|
 | Gebruikers willen eerst weten wat mogelijk fout is | Bovenaan verschijnt een taakgerichte status met het aantal te controleren claims | Directe prioritering van werk |
 | Niet iedereen ontdekte dat tekst klikbaar was | Een zichtbare legenda, instructiebalk en blijvend gekleurde aandachtspunten worden toegevoegd | Betere vindbaarheid van broncontrole |
+| Documenttitels en hoofdstukkoppen zijn geen inhoudelijke claims | Koppen worden op basis van tekststructuur en typografie uitgesloten van markering, broncontrole en metriekberekening | Voorkomen dat navigatie- en opmaakelementen als onbevestigde claims worden behandeld |
 | Claims zonder bron moeten opvallen | Claims zonder bronvoorstel krijgen een oranje markering; gevonden kandidaten krijgen een subtiele blauwe markering | Aandacht sturen zonder onjuistheid te claimen |
 | Algemene percentages boden weinig handelingsperspectief | Rechterpaneel wordt een gesorteerde werklijst met aandachtspunten | Van documentscore naar controlehandeling |
 | Scores moeten soms zichtbaar blijven | Technische indicatoren worden secundair en inklapbaar weergegeven | Transparantie zonder scoregedreven tunnelvisie |
