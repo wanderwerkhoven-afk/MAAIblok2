@@ -124,9 +124,9 @@ function checkPair(){const el=$('pair-status');el.className='pair';$('confirm-pa
 $('confirm-pair').onclick=()=>{confirmedPair=true;indexBoth(batch);};
 function renderEngineer(target,hits,reduction){$('engineer-stats').textContent='Onderzocht: '+target.length+' zinnen · bronvoorstel: '+hits+' · geen voorstel: '+(target.length-hits)+' · woorden origineel: '+data.raw.totalWords+' · woorden samenvatting: '+data.summary.totalWords+' · reductie: '+(reduction===null?'n.v.t.':reduction.toFixed(1)+'%');const list=$('engineer-claims');list.replaceChildren();for(const c of target){const a=document.createElement('article');a.textContent='p. '+c.page+' · '+(c.found?'Kandidaatbron':'Geen voorstel')+' — '+c.text;list.append(a);}}
 function bestClaimFor(text,page){
- const wordsInRun=new Set(tokenize(text));if(!wordsInRun.size)return null;let best=null,bestScore=0;
- for(const claim of allClaims.slice(0,35)){if(claim.page!==page||claim.found===undefined)continue;const terms=new Set(tokenize(claim.text));const shared=[...wordsInRun].filter(x=>terms.has(x)).length;const score=shared/Math.max(1,Math.min(wordsInRun.size,terms.size));if(score>bestScore){bestScore=score;best=claim;}}
- return bestScore>=.34?best:null;
+ const wordsInRun=new Set(tokenize(text));if(wordsInRun.size<3||isLikelyHeading(text))return null;let best=null,bestScore=0,bestShared=0;
+ for(const claim of allClaims.slice(0,35)){if(claim.page!==page||claim.found===undefined)continue;const terms=new Set(tokenize(claim.text));const shared=[...wordsInRun].filter(x=>terms.has(x)).length;const score=shared/Math.max(1,Math.min(wordsInRun.size,terms.size));if(score>bestScore){bestScore=score;bestShared=shared;best=claim;}}
+ return bestShared>=3&&bestScore>=.34?best:null;
 }
 function openAttention(claim){selected=claim;summaryPage=claim.page;choose(claim);renderSummaryPage();}
 function renderAttention(target){
@@ -163,7 +163,17 @@ divider.addEventListener('dblclick',()=>setSplit(55));divider.addEventListener('
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(refreshSplitPDF,150);});
 function tokenize(s){return(s.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]).filter(w=>w.length>=4&&!stop.has(w));}
 function words(s){return(s.match(/[\p{L}\p{N}]+/gu)||[]).length;}
-function splitSentences(s){return s.replace(/\s+/g,' ').split(/(?<=[.!?])\s+(?=[A-ZÀ-Ü0-9“"])/u).map(x=>x.trim()).filter(x=>x.length>=55&&x.length<=750&&tokenize(x).length>=6);}
+function isLikelyHeading(text,fontHeight=0,medianHeight=0){
+ const t=text.replace(/\s+/g,' ').trim();if(!t)return true;
+ const terms=tokenize(t),letters=(t.match(/\p{L}/gu)||[]),uppers=(t.match(/\p{Lu}/gu)||[]);
+ const noSentenceEnd=!/[.!?][”"')\]]?$/.test(t);
+ const numbered=/^\d+(?:\.\d+)*[.)]?\s+\p{L}/u.test(t);
+ const coverLabel=/^(?:ing\s+group|jaarverslag\s+\d{4}|inhoudelijke\s+samenvatting)$/i.test(t);
+ const mostlyUpper=letters.length>=3&&uppers.length/letters.length>=.72;
+ const visuallyLarge=medianHeight>0&&fontHeight>=medianHeight*1.18;
+ return t.length<=120&&noSentenceEnd&&(coverLabel||numbered||mostlyUpper||terms.length<=3||(visuallyLarge&&terms.length<=14));
+}
+function splitSentences(s){return s.replace(/\s+/g,' ').split(/(?<=[.!?])\s+(?=[A-ZÀ-Ü0-9“"])/u).map(x=>x.trim()).filter(x=>x.length>=55&&x.length<=750&&tokenize(x).length>=6&&!isLikelyHeading(x));}
 async function pdfLoad(bytes,label){
  if(!window.pdfjsLib)throw Error('PDF.js is niet beschikbaar. Controleer de internetverbinding.');
  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -315,9 +325,10 @@ function makePdfSentenceGroups(textItems,viewport,pageNumber){
  }
  // A readable line or run is directly interactive, even if a PDF extracts
  // paragraphs differently and no previous sentence extraction succeeded.
+ const sortedHeights=segments.map(g=>g.h).sort((a,b)=>a-b),medianHeight=sortedHeights.length?sortedHeights[Math.floor(sortedHeights.length/2)]:0;
  const interactive=segments.filter(g=>{
   const text=g.parts.map(p=>p.str).join(' ').trim();
-  return text.length>=15&&tokenize(text).length>=2;
+  return text.length>=15&&tokenize(text).length>=2&&!isLikelyHeading(text,g.h,medianHeight);
  });
  for(const g of interactive)g.text=g.parts.map(p=>p.str).join(' ').replace(/\s+/g,' ').trim();
  // Link nearby runs on the same line and across wrapped lines only when
