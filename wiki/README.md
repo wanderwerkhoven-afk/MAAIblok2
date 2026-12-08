@@ -22,6 +22,10 @@ Deze wiki is de centrale plek voor de procesdocumentatie van project 2. Gebruik 
 - Houd resultaten, interpretaties en open vragen van elkaar gescheiden.
 - Zet geen wachtwoorden, tokens, persoonsgegevens of andere gevoelige gegevens in de wiki.
 
+## Bewijsdossier ontwerp- en ethiekreview
+
+- [SummaryCheck — volledige onderzoeks- en ontwerpdocumentatie](SummaryCheck/README.md)
+
 ## Projectbestanden
 
 - [Samenwerkingsovereenkomst](../project/collab/README.md)
